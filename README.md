@@ -74,6 +74,28 @@ Nu ai nevoie de ESP-IDF sau medii de programare — firmware-ul este deja compil
 
 ---
 
+## Cum obții `Tuya Client ID` și `Tuya Client Secret` (pas cu pas)
+
+Nu trebuie să cauți manual `Device ID` sau `Local Key` — aplicația le extrage singură dacă îi dai cele două chei din contul gratuit **Tuya Developer**:
+
+1. **Creează un cont pe Tuya IoT Platform**:
+   - Intră pe [iot.tuya.com](https://iot.tuya.com/) și creează un cont gratuit (sau autentifică-te).
+2. **Creează un proiect Cloud**:
+   - În meniul din stânga, intră la **Cloud → Development → Create Cloud Project**.
+   - Completează un nume (ex. `Evoair Local`), la **Industry** alege `Smart Home`, la **Development Method** alege `Smart Home`, iar la **Data Center** alege **`Central Europe Data Center`** (pentru România/Europa).
+3. **Activează API-urile necesare**:
+   - În pasul următor (*Authorize API Services*), asigură-te că sunt selectate **IoT Core** și **Authorization Token Management** (sunt gratuite).
+4. **Copiază cheile**:
+   - Deschide proiectul creat, mergi în tab-ul **Overview** și copiază:
+     - **Access ID / Client ID** → îl treci în aplicație la **Tuya Client ID**.
+     - **Access Secret / Client Secret** → îl treci în aplicație la **Tuya Client Secret**.
+5. **Leagă aplicația Tuya Smart / Smart Life de pe telefon**:
+   - În proiectul tău de pe `iot.tuya.com`, intră la **Devices → Link App Account → Add App Account**.
+   - Pe telefon, deschide aplicația **Tuya Smart** (sau **Smart Life**) unde ai deja adăugat dezumidificatorul, mergi la **Eu (Me) → iconița de scanare QR** (colțul dreapta sus) și scanează codul QR de pe ecran.
+   - Acum dezumidificatorul va apărea în lista de dispozitive din proiect, iar ESP32 îl va detecta automat cu **Detectează Automat din Tuya Cloud & LAN**.
+
+---
+
 ## Compilare din codul sursă (pentru dezvoltatori)
 
 Necesită **ESP-IDF v6.1** (sau v5.x):
