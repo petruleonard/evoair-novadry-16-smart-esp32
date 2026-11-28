@@ -1,0 +1,31 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "app_settings.c"
+        "wifi_manager.c"
+        "dht22.c"
+        "tuya_local.c"
+        "web_server.c"
+    INCLUDE_DIRS
+        "."
+    EMBED_TXTFILES
+        "../web/index.html"
+    REQUIRES
+        nvs_flash
+        esp_wifi
+        esp_netif
+        esp_event
+        esp_http_server
+        esp_http_client
+        esp-tls
+        mbedtls
+        lwip
+        driver
+        esp_driver_gpio
+        esp_timer
+        mdns
+        cjson
+        app_update
+        bootloader_support
+        esp_pm
+)

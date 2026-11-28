@@ -1,0 +1,10 @@
+# Build artifacts & IDE
+firmware/build/
+firmware/managed_components/
+.vscode/
+*.log
+
+# Root scratch files (keep docs/images/*)
+/*.jpg
+/*.png
+/*.html
