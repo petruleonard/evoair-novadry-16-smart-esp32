@@ -770,7 +770,10 @@ static void tuya_poll_task(void *arg)
             xSemaphoreGive(s_mutex);
             if (dps) cJSON_Delete(dps);
 
-            if (!ok && s_fail_streak == 6 && g_settings.tuya_client_id[0] && g_settings.tuya_client_secret[0]) {
+            static uint32_t s_last_cloud_disc_s = 0;
+            if (!ok && s_fail_streak == 6 && g_settings.tuya_client_id[0] && g_settings.tuya_client_secret[0] &&
+                (s_last_cloud_disc_s == 0 || (now_s - s_last_cloud_disc_s) >= 3600)) {
+                s_last_cloud_disc_s = now_s;
                 char ojson[256], derr[64];
                 ESP_LOGW(TAG, "6 esecuri Tuya LAN -> actualizez automat cheia/IP-ul din Tuya Cloud...");
                 tuya_local_cloud_discover(g_settings.tuya_region, g_settings.tuya_client_id, g_settings.tuya_client_secret, ojson, sizeof(ojson), derr, sizeof(derr));
