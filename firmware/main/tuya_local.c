@@ -621,37 +621,77 @@ static void run_external_sensor_control(uint32_t now_s)
     xSemaphoreGive(s_mutex);
 
     if (want_run >= 0) {
-        cJSON *cmd = cJSON_CreateObject();
-        if (want_run == 1) {
+        const char *tgt_mode = (want_run == 1) ? want_mode : "dehumidify";
+        const char *tgt_rh_str = (want_run == 1) ? "30" : "80";
+        int tgt_rh_val = (want_run == 1) ? 30 : 80;
+        bool all_ok = true;
+
+        // Trimitem DP-urile secvential: MCU-ul Tuya al Evoair poate ignora DP 3
+        // daca este trimis in acelasi pachet inainte ca modul (DP 5) sa treaca in dehumidify.
+        if (!cur_pwr) {
+            cJSON *cmd = cJSON_CreateObject();
             cJSON_AddBoolToObject(cmd, "1", true);
-            cJSON_AddStringToObject(cmd, "5", want_mode);
-            cJSON_AddStringToObject(cmd, "3", "30");
-        } else {
-            // Standby nativ: mod Auto ("dehumidify") + tinta 80% (> umiditatea interna)
-            // ca sa opreasca compresorul si sa ruleze ventilatia ~30s inainte de standby.
-            cJSON_AddBoolToObject(cmd, "1", true);
-            cJSON_AddStringToObject(cmd, "5", "dehumidify");
-            cJSON_AddStringToObject(cmd, "3", "80");
-        }
-        char *js = cJSON_PrintUnformatted(cmd);
-        cJSON_Delete(cmd);
-        if (js) {
-            cJSON *resp = NULL;
-            char ver[8] = {0}, err[64] = {0};
-            if (tuya_lan_req(js, &resp, ver, sizeof(ver), err, sizeof(err)) && resp) {
-                if (want_run == 0) s_last_power_change_sec = now_s;
-                xSemaphoreTake(s_mutex, portMAX_DELAY);
-                s_state.power = true;
-                strncpy(s_state.mode, (want_run == 1) ? want_mode : "dehumidify", sizeof(s_state.mode) - 1);
-                s_state.target_humidity = (want_run == 1) ? 30 : 80;
-                s_state.comp_guard_rem_s = 0;
-                xSemaphoreGive(s_mutex);
-                ESP_LOGI(TAG, "Control extern: RH=%.1f%% (tinta %ld%% +/-%ld%%) -> %s",
-                         dht.humidity, (long)g_settings.ext_target_rh, (long)g_settings.ext_hyst_rh,
-                         (want_run == 1) ? "PORNIT (30%)" : "STANDBY (80%)");
-                cJSON_Delete(resp);
+            char *js = cJSON_PrintUnformatted(cmd);
+            cJSON_Delete(cmd);
+            if (js) {
+                cJSON *resp = NULL;
+                char ver[8] = {0}, err[64] = {0};
+                if (tuya_lan_req(js, &resp, ver, sizeof(ver), err, sizeof(err))) {
+                    if (resp) cJSON_Delete(resp);
+                } else {
+                    all_ok = false;
+                }
+                free(js);
             }
-            free(js);
+            vTaskDelay(pdMS_TO_TICKS(300));
+        }
+
+        if (all_ok && strcmp(cur_mode, tgt_mode) != 0) {
+            cJSON *cmd = cJSON_CreateObject();
+            cJSON_AddStringToObject(cmd, "5", tgt_mode);
+            char *js = cJSON_PrintUnformatted(cmd);
+            cJSON_Delete(cmd);
+            if (js) {
+                cJSON *resp = NULL;
+                char ver[8] = {0}, err[64] = {0};
+                if (tuya_lan_req(js, &resp, ver, sizeof(ver), err, sizeof(err))) {
+                    if (resp) cJSON_Delete(resp);
+                } else {
+                    all_ok = false;
+                }
+                free(js);
+            }
+            vTaskDelay(pdMS_TO_TICKS(300));
+        }
+
+        if (all_ok && cur_target != tgt_rh_val) {
+            cJSON *cmd = cJSON_CreateObject();
+            cJSON_AddStringToObject(cmd, "3", tgt_rh_str);
+            char *js = cJSON_PrintUnformatted(cmd);
+            cJSON_Delete(cmd);
+            if (js) {
+                cJSON *resp = NULL;
+                char ver[8] = {0}, err[64] = {0};
+                if (tuya_lan_req(js, &resp, ver, sizeof(ver), err, sizeof(err))) {
+                    if (resp) cJSON_Delete(resp);
+                } else {
+                    all_ok = false;
+                }
+                free(js);
+            }
+        }
+
+        if (all_ok) {
+            if (want_run == 0) s_last_power_change_sec = now_s;
+            xSemaphoreTake(s_mutex, portMAX_DELAY);
+            s_state.power = true;
+            strncpy(s_state.mode, tgt_mode, sizeof(s_state.mode) - 1);
+            s_state.target_humidity = tgt_rh_val;
+            s_state.comp_guard_rem_s = 0;
+            xSemaphoreGive(s_mutex);
+            ESP_LOGI(TAG, "Control extern: RH=%.1f%% (tinta %ld%% +/-%ld%%) -> %s",
+                     dht.humidity, (long)g_settings.ext_target_rh, (long)g_settings.ext_hyst_rh,
+                     (want_run == 1) ? "PORNIT (30%)" : "STANDBY (80%)");
         }
     }
 }
