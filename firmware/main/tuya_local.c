@@ -614,17 +614,13 @@ static void run_external_sensor_control(uint32_t now_s)
     if (!cur_running && dht.humidity >= hi) want_run = 1;
     else if (cur_running && dht.humidity <= lo) want_run = 0;
 
-    int32_t guard_rem = 0;
-    if (want_run == 1 && s_last_power_change_sec > 0 && now_s > s_last_power_change_sec) {
-        int32_t elapsed = (int32_t)(now_s - s_last_power_change_sec);
-        if (elapsed < g_settings.comp_guard_sec) guard_rem = g_settings.comp_guard_sec - elapsed;
-    }
-
+    // Protectia hardware a compresorului este gestionata nativ de dezumidificator,
+    // deci ESP32 trimite imediat atat oprirea in Standby, cat si repornirea.
     xSemaphoreTake(s_mutex, portMAX_DELAY);
-    s_state.comp_guard_rem_s = (want_run == 1) ? guard_rem : 0;
+    s_state.comp_guard_rem_s = 0;
     xSemaphoreGive(s_mutex);
 
-    if (want_run >= 0 && guard_rem == 0) {
+    if (want_run >= 0) {
         cJSON *cmd = cJSON_CreateObject();
         if (want_run == 1) {
             cJSON_AddBoolToObject(cmd, "1", true);
