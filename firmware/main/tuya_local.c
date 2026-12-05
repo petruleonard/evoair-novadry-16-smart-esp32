@@ -597,6 +597,7 @@ static void run_external_sensor_control(uint32_t now_s)
     xSemaphoreTake(s_mutex, portMAX_DELAY);
     bool cur_ok = s_state.tuya_ok;
     bool cur_pwr = s_state.power;
+    int cur_target = s_state.target_humidity;
     char cur_mode[16];
     strncpy(cur_mode, s_state.mode, sizeof(cur_mode));
     int fault = s_state.fault;
@@ -605,56 +606,53 @@ static void run_external_sensor_control(uint32_t now_s)
     if (!cur_ok || (fault & 0x01)) return; // nu fortam daca e offline sau rezervor plin
 
     const char *want_mode = (strcmp(g_settings.ext_run_mode, "drying") == 0) ? "drying" : "cleaning";
-    if (strcmp(cur_mode, want_mode) != 0) {
-        cJSON *cmd = cJSON_CreateObject();
-        cJSON_AddStringToObject(cmd, "5", want_mode);
-        char *js = cJSON_PrintUnformatted(cmd);
-        cJSON_Delete(cmd);
-        if (js) {
-            cJSON *resp = NULL;
-            char ver[8] = {0}, err[64] = {0};
-            if (tuya_lan_req(js, &resp, ver, sizeof(ver), err, sizeof(err)) && resp) {
-                xSemaphoreTake(s_mutex, portMAX_DELAY);
-                strncpy(s_state.mode, want_mode, sizeof(s_state.mode) - 1);
-                xSemaphoreGive(s_mutex);
-                cJSON_Delete(resp);
-            }
-            free(js);
-        }
-    }
+    bool cur_running = cur_pwr && (strcmp(cur_mode, "dehumidify") != 0 || cur_target <= 35);
 
     float hi = (float)g_settings.ext_target_rh + (float)g_settings.ext_hyst_rh;
     float lo = (float)g_settings.ext_target_rh - (float)g_settings.ext_hyst_rh;
-    int want_pwr = -1;
-    if (!cur_pwr && dht.humidity >= hi) want_pwr = 1;
-    else if (cur_pwr && dht.humidity <= lo) want_pwr = 0;
+    int want_run = -1;
+    if (!cur_running && dht.humidity >= hi) want_run = 1;
+    else if (cur_running && dht.humidity <= lo) want_run = 0;
 
     int32_t guard_rem = 0;
-    if (s_last_power_change_sec > 0 && now_s > s_last_power_change_sec) {
+    if (want_run == 1 && s_last_power_change_sec > 0 && now_s > s_last_power_change_sec) {
         int32_t elapsed = (int32_t)(now_s - s_last_power_change_sec);
         if (elapsed < g_settings.comp_guard_sec) guard_rem = g_settings.comp_guard_sec - elapsed;
     }
 
     xSemaphoreTake(s_mutex, portMAX_DELAY);
-    s_state.comp_guard_rem_s = (want_pwr >= 0) ? guard_rem : 0;
+    s_state.comp_guard_rem_s = (want_run == 1) ? guard_rem : 0;
     xSemaphoreGive(s_mutex);
 
-    if (want_pwr >= 0 && guard_rem == 0) {
+    if (want_run >= 0 && guard_rem == 0) {
         cJSON *cmd = cJSON_CreateObject();
-        cJSON_AddBoolToObject(cmd, "1", want_pwr == 1);
+        if (want_run == 1) {
+            cJSON_AddBoolToObject(cmd, "1", true);
+            cJSON_AddStringToObject(cmd, "5", want_mode);
+            cJSON_AddStringToObject(cmd, "3", "30");
+        } else {
+            // Standby nativ: mod Auto ("dehumidify") + tinta 80% (> umiditatea interna)
+            // ca sa opreasca compresorul si sa ruleze ventilatia ~30s inainte de standby.
+            cJSON_AddBoolToObject(cmd, "1", true);
+            cJSON_AddStringToObject(cmd, "5", "dehumidify");
+            cJSON_AddStringToObject(cmd, "3", "80");
+        }
         char *js = cJSON_PrintUnformatted(cmd);
         cJSON_Delete(cmd);
         if (js) {
             cJSON *resp = NULL;
             char ver[8] = {0}, err[64] = {0};
             if (tuya_lan_req(js, &resp, ver, sizeof(ver), err, sizeof(err)) && resp) {
-                s_last_power_change_sec = now_s;
+                if (want_run == 0) s_last_power_change_sec = now_s;
                 xSemaphoreTake(s_mutex, portMAX_DELAY);
-                s_state.power = (want_pwr == 1);
+                s_state.power = true;
+                strncpy(s_state.mode, (want_run == 1) ? want_mode : "dehumidify", sizeof(s_state.mode) - 1);
+                s_state.target_humidity = (want_run == 1) ? 30 : 80;
                 s_state.comp_guard_rem_s = 0;
                 xSemaphoreGive(s_mutex);
-                ESP_LOGI(TAG, "Control DHT22: RH=%.1f%% (tinta %ld%% +/-%ld%%) -> power=%d",
-                         dht.humidity, (long)g_settings.ext_target_rh, (long)g_settings.ext_hyst_rh, want_pwr);
+                ESP_LOGI(TAG, "Control extern: RH=%.1f%% (tinta %ld%% +/-%ld%%) -> %s",
+                         dht.humidity, (long)g_settings.ext_target_rh, (long)g_settings.ext_hyst_rh,
+                         (want_run == 1) ? "PORNIT (30%)" : "STANDBY (80%)");
                 cJSON_Delete(resp);
             }
             free(js);
@@ -825,8 +823,9 @@ bool tuya_local_apply_cmd(const char *cmd_json, char *err, size_t err_sz)
 
     cJSON *dps = cJSON_CreateObject();
     if ((it = cJSON_GetObjectItem(j, "power")) != NULL) {
-        cJSON_AddBoolToObject(dps, "1", cJSON_IsTrue(it));
-        s_last_power_change_sec = (uint32_t)(esp_timer_get_time() / 1000000ULL);
+        bool pwr_val = cJSON_IsTrue(it);
+        cJSON_AddBoolToObject(dps, "1", pwr_val);
+        if (!pwr_val) s_last_power_change_sec = (uint32_t)(esp_timer_get_time() / 1000000ULL);
     }
     if ((it = cJSON_GetObjectItem(j, "target_humidity")) != NULL) {
         int h = it->valueint;

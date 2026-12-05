@@ -1458,9 +1458,18 @@
             if (state.dp_1_switch) {
                 shell.classList.remove('app-powered-off');
                 centerBtn.classList.remove('is-off');
-                heroDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]';
-                heroTag.textContent = 'PORNIT · Activ';
-                heroTag.className = 'text-[10.5px] sm:text-[11px] font-bold text-cyan-200';
+                const isExtStandby = state.sensor_mode === 'external' && state.dp_5_mode === 'auto' && (state.internal_target_rh || 0) >= 75;
+                if (isExtStandby) {
+                    heroDot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]';
+                    heroTag.textContent = state.comp_guard_rem_s > 0
+                        ? `STANDBY · Pornire în ${state.comp_guard_rem_s}s`
+                        : 'STANDBY · Țintă atinsă';
+                    heroTag.className = 'text-[10.5px] sm:text-[11px] font-bold text-amber-300';
+                } else {
+                    heroDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]';
+                    heroTag.textContent = 'PORNIT · Activ';
+                    heroTag.className = 'text-[10.5px] sm:text-[11px] font-bold text-cyan-200';
+                }
                 humRow.classList.remove('opacity-55');
             } else {
                 shell.classList.add('app-powered-off');
@@ -1770,6 +1779,7 @@
 
                 state.dp_1_switch = !!evo.power;
                 state.dp_2_dehumidify_set_value = Number(evo.target_humidity || 50);
+                state.internal_target_rh = Number(evo.internal_target_rh || evo.target_humidity || 50);
                 state.dp_16_humidity_current = Number(evo.current_humidity || 0);
                 state.dp_5_mode = tuyaModeToUi[evo.mode] || 'auto';
                 state.dp_4_fan_speed_enum = (state.dp_5_mode === 'laundry' || evo.fan_speed === 'high') ? 'high' : 'low';
