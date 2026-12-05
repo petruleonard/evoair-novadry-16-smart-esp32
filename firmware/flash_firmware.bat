@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
-set "PORT=COM10"
+set "PORT=COM11"
 set "BAUD=921600"
 if not "%~1"=="" set "PORT=%~1"
 if not "%~2"=="" set "BAUD=%~2"
@@ -16,8 +16,8 @@ if "%~2"=="" (
     if not "%IN_BAUD%"=="" set "BAUD=%IN_BAUD%"
 )
 
-set "BIN_DIR=bin"
-if not exist "%BIN_DIR%\evoair_novadry_16.bin" set "BIN_DIR=build"
+set "BIN_DIR=build"
+if not exist "%BIN_DIR%\evoair_novadry_16.bin" set "BIN_DIR=bin"
 if not exist "%BIN_DIR%\evoair_novadry_16.bin" (
     echo [EROARE] Nu am gasit fisierele .bin nici in folderul bin\, nici in build\.
     pause

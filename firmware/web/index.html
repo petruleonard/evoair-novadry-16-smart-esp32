@@ -733,7 +733,7 @@
         <!-- ========================================================= -->
         <main id="tab-control" class="tab-view px-3 sm:px-3.5 pt-2.5 sm:pt-3 pb-4 flex flex-col gap-2.5 sm:gap-3">
 
-            <!-- SELECTOR SENZOR UMIDITATE: INTERN (EVOAIR) vs EXTERN (DHT22) -->
+            <!-- SELECTOR SENZOR UMIDITATE: INTERN (EVOAIR) vs EXTERN (AHT21) -->
             <section class="glass-3d compact-card-pad rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-300">
@@ -741,7 +741,7 @@
                         <span>Senzor Umiditate Activ</span>
                     </div>
                     <div id="dhtLiveBadge" class="text-[10.5px] sm:text-[11px] mono-font font-semibold text-cyan-300">
-                        DHT22: --% &bull; --°C
+                        AHT21: --% &bull; --°C
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -752,7 +752,7 @@
                     </button>
                     <button type="button" id="sensorBtn-external" onclick="setSensorMode('external')"
                         class="tactile-btn !min-h-[38px] px-2.5 rounded-xl text-[11.5px] font-semibold text-slate-400 border border-white/10 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
-                        <span>Extern (DHT22)</span>
+                        <span>Extern (AHT21)</span>
                         <span id="externHumMini" class="mono-font text-[10px] opacity-80">--%</span>
                     </button>
                 </div>
@@ -1114,7 +1114,7 @@
 
                 <div class="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-white/10">
                     <div>
-                        <label class="block text-[10.5px] text-slate-400 mb-1">GPIO DHT22</label>
+                        <label class="block text-[10.5px] text-slate-400 mb-1">GPIO Fallback (DHT22)</label>
                         <input id="cfgDhtGpio" type="number" min="0" max="39" value="4" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                     </div>
                     <div>
@@ -1158,7 +1158,7 @@
 
                 <button type="button" onclick="saveEspSettings()"
                     class="tactile-btn !min-h-[40px] w-full rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-xs font-bold text-cyan-100 cursor-pointer">
-                    Salvează Setările DHT22 / Tuya
+                    Salvează Setările AHT21 / Tuya
                 </button>
             </div>
 
@@ -1291,8 +1291,8 @@
             laundry: 'Uscare Rufe (Treapta 2 blocată)',
             continuous: 'Continuu (Ignoră senzorul intern)'
         };
-        const uiModeToTuya = { auto: 'dehumidify', laundry: 'drying', continuous: 'clean' };
-        const tuyaModeToUi = { dehumidify: 'auto', drying: 'laundry', clean: 'continuous', continuous: 'continuous' };
+        const uiModeToTuya = { auto: 'dehumidify', laundry: 'drying', continuous: 'cleaning' };
+        const tuyaModeToUi = { dehumidify: 'auto', drying: 'laundry', cleaning: 'continuous', clean: 'continuous', continuous: 'continuous' };
 
         let toastTimer;
         function showToast(message) {
@@ -1383,7 +1383,7 @@
         function setSensorMode(mode) {
             if (checkChildLockBlocked()) return;
             if (mode === 'external' && !state.dht_ok) {
-                showToast('Atenție: Senzorul DHT22 nu este detectat pe GPIO!');
+                showToast('Atenție: Senzorul AHT21 nu este detectat pe I2C!');
             }
             state.sensor_mode = mode;
             if (mode === 'external' && state.dp_5_mode === 'auto') {
@@ -1392,7 +1392,7 @@
             syncSensorModeUI();
             renderHumidityDial();
             sendControlCmd({ sensor_mode: mode });
-            showToast(mode === 'external' ? 'Senzor Extern (DHT22) activat — mod Continuu/Rufe' : 'Senzor Intern (Evoair) activat');
+            showToast(mode === 'external' ? 'Senzor Extern (AHT21) activat — mod Continuu/Rufe' : 'Senzor Intern (Evoair) activat');
         }
 
         function syncSensorModeUI() {
@@ -1418,8 +1418,8 @@
             const intMini = document.getElementById('internHumMini');
             if (dhtBadge) {
                 dhtBadge.textContent = state.dht_ok
-                    ? `DHT22: ${state.dht_humidity.toFixed(1)}% • ${state.dht_temp_c.toFixed(1)}°C`
-                    : 'DHT22: Neconectat';
+                    ? `AHT21: ${state.dht_humidity.toFixed(1)}% • ${state.dht_temp_c.toFixed(1)}°C`
+                    : 'AHT21: Neconectat';
             }
             if (extMini) extMini.textContent = state.dht_ok ? `${Math.round(state.dht_humidity)}%` : '--%';
             if (intMini) intMini.textContent = state.dp_16_humidity_current > 0 ? `${state.dp_16_humidity_current}%` : '--%';
@@ -1492,11 +1492,11 @@
         function setMode(mode) {
             if (checkChildLockBlocked()) return;
             if (state.sensor_mode === 'external' && mode === 'auto') {
-                showToast('Cu senzorul extern DHT22 aparatul rulează doar în Continuu sau Uscare Rufe!');
+                showToast('Cu senzorul extern AHT21 aparatul rulează doar în Continuu sau Uscare Rufe!');
                 return;
             }
             const cmd = { mode: uiModeToTuya[mode] || 'dehumidify' };
-            if (!state.dp_1_switch || mode === 'continuous' || mode === 'laundry') {
+            if (!state.dp_1_switch) {
                 state.dp_1_switch = true;
                 cmd.power = true;
             }
@@ -1504,7 +1504,6 @@
             syncModeButtonsUI();
             if (mode === 'laundry') {
                 state.dp_4_fan_speed_enum = 'high';
-                cmd.fan_speed = 'high';
             }
             syncFanSpeedUI();
             renderHumidityDial();
@@ -1537,6 +1536,8 @@
             const badge = document.getElementById('fanSpeedBadge');
             headerBlade.classList.remove('fan-spin-slow', 'fan-spin-fast');
 
+            if (state.dp_5_mode === 'laundry') state.dp_4_fan_speed_enum = 'high';
+            btnLow.style.opacity = (state.dp_5_mode === 'laundry') ? '0.35' : '1';
             if (state.dp_4_fan_speed_enum === 'low') {
                 btnLow.className = 'fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer';
                 btnHigh.className = 'fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer';
@@ -1686,14 +1687,14 @@
                 ? 'px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center max-w-[92%]'
                 : 'px-2 sm:px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center max-w-[92%]';
             targetLabel.innerHTML = state.sensor_mode === 'external'
-                ? `DHT22: <strong class="mono-font font-extrabold text-white">${state.dp_2_dehumidify_set_value}%</strong> <span class="text-[10px] opacity-80">(±${state.ext_hyst_rh}%)</span>`
+                ? `AHT21: <strong class="mono-font font-extrabold text-white">${state.dp_2_dehumidify_set_value}%</strong> <span class="text-[10px] opacity-80">(±${state.ext_hyst_rh}%)</span>`
                 : `Auto: <strong class="mono-font font-extrabold text-white">${state.dp_2_dehumidify_set_value}%</strong>`;
         }
 
         function adjustTargetHumidity(delta) {
             if (checkChildLockBlocked()) return;
             if (state.sensor_mode !== 'external' && state.dp_5_mode !== 'auto') {
-                showToast('Treci pe modul Auto sau pe Senzor Extern (DHT22) pentru ajustare.');
+                showToast('Treci pe modul Auto sau pe Senzor Extern (AHT21) pentru ajustare.');
                 return;
             }
             state.dp_2_dehumidify_set_value = Math.min(HUM_MAX, Math.max(HUM_MIN, state.dp_2_dehumidify_set_value + delta));
@@ -1721,7 +1722,7 @@
         dialSvg.addEventListener('pointerdown', (e) => {
             if (checkChildLockBlocked()) return;
             if (state.sensor_mode !== 'external' && state.dp_5_mode !== 'auto') {
-                showToast('Treci pe modul Auto sau pe Senzor Extern (DHT22) pentru ajustare.');
+                showToast('Treci pe modul Auto sau pe Senzor Extern (AHT21) pentru ajustare.');
                 return;
             }
             // Pornim glisarea DOAR daca apasarea este pe butonul glisor (sau la <= 28 unitati de el)
@@ -1770,8 +1771,8 @@
                 state.dp_1_switch = !!evo.power;
                 state.dp_2_dehumidify_set_value = Number(evo.target_humidity || 50);
                 state.dp_16_humidity_current = Number(evo.current_humidity || 0);
-                state.dp_4_fan_speed_enum = evo.fan_speed === 'high' ? 'high' : 'low';
                 state.dp_5_mode = tuyaModeToUi[evo.mode] || 'auto';
+                state.dp_4_fan_speed_enum = (state.dp_5_mode === 'laundry' || evo.fan_speed === 'high') ? 'high' : 'low';
                 state.dp_10_uvc_anion = !!evo.anion;
                 state.dp_7_child_lock = !!evo.child_lock;
                 state.dp_12_countdown_set = Number(evo.countdown_hours || 0);

@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#040812">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Evoair Novadry 16 Smart — ESP32-S3 Tuya Local UI</title>
+    <style>
+        /* Offline Self-Contained Utility CSS (zero CDN dependency for Captive Portal & LAN) */
+        *, *::before, *::after { box-sizing: border-box; }
+        button, input, select { font-family: inherit; color: inherit; }
+        button { background: transparent; border: 0; }
+        .hidden { display: none !important; }
+        .block { display: block; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1 1 0%; }
+        .shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .relative { position: relative; }
+        .fixed { position: fixed; }
+        .sticky { position: sticky; }
+        .top-0 { top: 0; }
+        .top-16 { top: 4rem; }
+        .-top-10 { top: -2.5rem; }
+        .-left-10 { left: -2.5rem; }
+        .-right-12 { right: -3rem; }
+        .bottom-12 { bottom: 3rem; }
+        .left-1\/2 { left: 50%; }
+        .-translate-x-1\/2 { transform: translateX(-50%); }
+        .z-10 { z-index: 10; }
+        .z-30 { z-index: 30; }
+        .z-50 { z-index: 50; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
+        .min-w-0 { min-width: 0; }
+        .w-full { width: 100%; }
+        .w-\[90\%\] { width: 90%; }
+        .max-w-\[380px\] { max-width: 380px; }
+        .max-w-\[92\%\] { max-width: 92%; }
+        .max-w-full { max-width: 100%; }
+        .max-w-3xl { max-width: 48rem; }
+        .h-full { height: 100%; }
+        .w-2 { width: 0.5rem; } .h-2 { height: 0.5rem; }
+        .w-2\.5 { width: 0.625rem; } .h-2\.5 { height: 0.625rem; }
+        .w-3 { width: 0.75rem; } .h-3 { height: 0.75rem; }
+        .w-3\.5 { width: 0.875rem; } .h-3\.5 { height: 0.875rem; }
+        .w-4 { width: 1rem; } .h-4 { height: 1rem; }
+        .w-5 { width: 1.25rem; } .h-5 { height: 1.25rem; }
+        .w-8 { width: 2rem; } .h-8 { height: 2rem; }
+        .w-9 { width: 2.25rem; } .h-9 { height: 2.25rem; }
+        .w-11 { width: 2.75rem; } .h-11 { height: 2.75rem; }
+        .w-72 { width: 18rem; } .h-72 { height: 18rem; }
+        .w-80 { width: 20rem; } .h-80 { height: 20rem; }
+        .\!min-h-\[32px\] { min-height: 32px !important; }
+        .\!min-h-\[34px\] { min-height: 34px !important; }
+        .\!min-h-\[38px\] { min-height: 38px !important; }
+        .\!min-h-\[40px\] { min-height: 40px !important; }
+        .\!min-h-\[42px\] { min-height: 42px !important; }
+        .\!min-h-\[48px\] { min-height: 48px !important; }
+        .gap-0\.5 { gap: 0.125rem; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .p-1\.5 { padding: 0.375rem; }
+        .p-2\.5 { padding: 0.625rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-3\.5 { padding: 0.875rem; }
+        .p-4 { padding: 1rem; }
+        .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pt-2\.5 { padding-top: 0.625rem; }
+        .pt-3 { padding-top: 0.75rem; }
+        .pb-4 { padding-bottom: 1rem; }
+        .mx-3 { margin-left: 0.75rem; margin-right: 0.75rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .my-0\.5 { margin-top: 0.125rem; margin-bottom: 0.125rem; }
+        .my-3 { margin-top: 0.75rem; margin-bottom: 0.75rem; }
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-1\.5 { margin-top: 0.375rem; }
+        .mt-2\.5 { margin-top: 0.625rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-1\.5 { margin-bottom: 0.375rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .ml-0\.5 { margin-left: 0.125rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .border { border: 1px solid rgba(255,255,255,0.12); }
+        .border-t { border-top: 1px solid rgba(255,255,255,0.12); }
+        .border-b { border-bottom: 1px solid rgba(255,255,255,0.12); }
+        .border-transparent { border-color: transparent; }
+        .border-white\/10 { border-color: rgba(255,255,255,0.1); }
+        .border-cyan-300\/35 { border-color: rgba(103,232,249,0.35); }
+        .border-cyan-400\/25 { border-color: rgba(34,211,238,0.25); }
+        .border-cyan-400\/30 { border-color: rgba(34,211,238,0.3); }
+        .border-cyan-400\/35 { border-color: rgba(34,211,238,0.35); }
+        .border-cyan-400\/40 { border-color: rgba(34,211,238,0.4); }
+        .border-cyan-400\/45 { border-color: rgba(34,211,238,0.45); }
+        .border-cyan-400\/50 { border-color: rgba(34,211,238,0.5); }
+        .border-emerald-400\/30 { border-color: rgba(52,211,153,0.3); }
+        .border-emerald-400\/35 { border-color: rgba(52,211,153,0.35); }
+        .border-emerald-400\/40 { border-color: rgba(52,211,153,0.4); }
+        .border-emerald-400\/45 { border-color: rgba(52,211,153,0.45); }
+        .border-amber-400\/25 { border-color: rgba(251,191,36,0.25); }
+        .border-amber-400\/35 { border-color: rgba(251,191,36,0.35); }
+        .border-amber-400\/45 { border-color: rgba(251,191,36,0.45); }
+        .border-rose-300\/40 { border-color: rgba(253,164,175,0.4); }
+        .border-rose-400\/60 { border-color: rgba(251,113,133,0.6); }
+        .border-rose-400\/65 { border-color: rgba(251,113,133,0.65); }
+        .border-sky-400\/30 { border-color: rgba(56,189,248,0.3); }
+        .border-sky-400\/40 { border-color: rgba(56,189,248,0.4); }
+        .border-sky-400\/55 { border-color: rgba(56,189,248,0.55); }
+        .border-violet-400\/25 { border-color: rgba(167,139,250,0.25); }
+        .border-violet-400\/35 { border-color: rgba(167,139,250,0.35); }
+        .border-violet-400\/40 { border-color: rgba(167,139,250,0.4); }
+        .border-violet-400\/45 { border-color: rgba(167,139,250,0.45); }
+        .bg-white\/5 { background-color: rgba(255,255,255,0.05); }
+        .bg-slate-800 { background-color: #1e293b; }
+        .bg-slate-900 { background-color: #0f172a; }
+        .bg-slate-900\/85 { background-color: rgba(15,23,42,0.85); }
+        .bg-slate-900\/90 { background-color: rgba(15,23,42,0.9); }
+        .bg-slate-950\/60 { background-color: rgba(2,6,23,0.6); }
+        .bg-slate-950\/65 { background-color: rgba(2,6,23,0.65); }
+        .bg-slate-950\/75 { background-color: rgba(2,6,23,0.75); }
+        .bg-slate-950\/80 { background-color: rgba(2,6,23,0.8); }
+        .bg-slate-950\/85 { background-color: rgba(2,6,23,0.85); }
+        .bg-slate-950\/95 { background-color: rgba(2,6,23,0.95); }
+        .bg-cyan-500\/15 { background-color: rgba(6,182,212,0.15); }
+        .bg-cyan-500\/20 { background-color: rgba(6,182,212,0.2); }
+        .bg-cyan-500\/25 { background-color: rgba(6,182,212,0.25); }
+        .bg-emerald-400 { background-color: #34d399; }
+        .bg-emerald-500\/15 { background-color: rgba(16,185,129,0.15); }
+        .bg-emerald-500\/20 { background-color: rgba(16,185,129,0.2); }
+        .bg-emerald-500\/25 { background-color: rgba(16,185,129,0.25); }
+        .bg-amber-400 { background-color: #fbbf24; }
+        .bg-amber-500\/15 { background-color: rgba(245,158,11,0.15); }
+        .bg-amber-500\/20 { background-color: rgba(245,158,11,0.2); }
+        .bg-rose-400 { background-color: #fb7185; }
+        .bg-rose-500\/15 { background-color: rgba(244,63,94,0.15); }
+        .bg-rose-500\/20 { background-color: rgba(244,63,94,0.2); }
+        .bg-rose-500\/35 { background-color: rgba(244,63,94,0.35); }
+        .bg-sky-500\/15 { background-color: rgba(14,165,233,0.15); }
+        .bg-sky-500\/20 { background-color: rgba(14,165,233,0.2); }
+        .bg-violet-500\/20 { background-color: rgba(139,92,246,0.2); }
+        .bg-gradient-to-br { background-image: linear-gradient(to bottom right, rgba(34,211,238,0.25), rgba(14,165,233,0.2)); }
+        .bg-gradient-to-r { background-image: linear-gradient(to right, #22d3ee, #34d399); }
+        .text-white { color: #ffffff; }
+        .text-slate-200 { color: #e2e8f0; }
+        .text-slate-300 { color: #cbd5e1; }
+        .text-slate-400 { color: #94a3b8; }
+        .text-cyan-100 { color: #cffafe; }
+        .text-cyan-200 { color: #a5f3fc; }
+        .text-cyan-300 { color: #67e8f9; }
+        .text-cyan-400 { color: #22d3ee; }
+        .text-emerald-200 { color: #a7f3d0; }
+        .text-emerald-300 { color: #6ee7b7; }
+        .text-emerald-300\/90 { color: rgba(110,231,183,0.9); }
+        .text-amber-300 { color: #fcd34d; }
+        .text-amber-300\/95 { color: rgba(252,211,77,0.95); }
+        .text-rose-200 { color: #fecdd3; }
+        .text-rose-300 { color: #fda4af; }
+        .text-rose-300\/90 { color: rgba(253,164,175,0.9); }
+        .text-rose-400 { color: #fb7185; }
+        .text-sky-300 { color: #7dd3fc; }
+        .text-violet-200 { color: #ddd6fe; }
+        .text-violet-300 { color: #c4b5fd; }
+        .text-\[9\.5px\] { font-size: 9.5px; }
+        .text-\[10px\] { font-size: 10px; }
+        .text-\[10\.5px\] { font-size: 10.5px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-\[11\.5px\] { font-size: 11.5px; }
+        .text-\[13\.5px\] { font-size: 13.5px; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .leading-tight { line-height: 1.25; }
+        .leading-snug { line-height: 1.375; }
+        .leading-relaxed { line-height: 1.625; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .break-words { overflow-wrap: break-word; }
+        .cursor-pointer { cursor: pointer; }
+        .cursor-not-allowed { cursor: not-allowed; }
+        .opacity-40 { opacity: 0.4; }
+        .opacity-55 { opacity: 0.55; }
+        .opacity-80 { opacity: 0.8; }
+        .backdrop-blur-xl { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+        .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
+        .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
+        .shadow-inner { box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+        .shadow-\[0_0_8px_\#fbbf24\] { box-shadow: 0 0 8px #fbbf24; }
+        .shadow-\[0_0_8px_\#10b981\] { box-shadow: 0 0 8px #10b981; }
+        .shadow-\[0_0_10px_\#10b981\] { box-shadow: 0 0 10px #10b981; }
+        .shadow-\[0_0_24px_rgba\(244\,63\,94\,0\.35\)\] { box-shadow: 0 0 24px rgba(244,63,94,0.35); }
+        .transition, .transition-all, .transition-opacity { transition: all 0.2s ease; }
+        .select-all { user-select: all; }
+        .focus\:outline-none:focus { outline: none; }
+        .focus\:border-cyan-400:focus { border-color: #22d3ee; }
+        @media (min-width: 600px) { .min-\[600px\]\:flex { display: flex !important; } }
+        @media (min-width: 640px) {
+            .sm\:gap-1\.5 { gap: 0.375rem; } .sm\:gap-2 { gap: 0.5rem; } .sm\:gap-2\.5 { gap: 0.625rem; } .sm\:gap-3 { gap: 0.75rem; }
+            .sm\:p-3 { padding: 0.75rem; } .sm\:p-3\.5 { padding: 0.875rem; } .sm\:p-4 { padding: 1rem; }
+            .sm\:px-2 { padding-left: 0.5rem; padding-right: 0.5rem; } .sm\:px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+            .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; } .sm\:px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+            .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+            .sm\:py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; } .sm\:py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+            .sm\:pt-3 { padding-top: 0.75rem; } .sm\:mt-1 { margin-top: 0.25rem; } .sm\:mx-3\.5 { margin-left: 0.875rem; margin-right: 0.875rem; }
+            .sm\:text-\[10px\] { font-size: 10px; } .sm\:text-\[11px\] { font-size: 11px; } .sm\:text-\[13px\] { font-size: 13px; }
+            .sm\:text-\[15px\] { font-size: 15px; } .sm\:text-xs { font-size: 0.75rem; } .sm\:text-xl { font-size: 1.25rem; }
+            .sm\:w-9 { width: 2.25rem; } .sm\:h-9 { height: 2.25rem; }
+            .sm\:w-10 { width: 2.5rem; } .sm\:h-10 { height: 2.5rem; }
+            .sm\:w-12 { width: 3rem; } .sm\:h-12 { height: 3rem; }
+            .sm\:w-5 { width: 1.25rem; } .sm\:h-5 { height: 1.25rem; }
+            .sm\:w-3\.5 { width: 0.875rem; } .sm\:h-3\.5 { height: 0.875rem; }
+        }
+    </style>
+    <style>
+        :root {
+            --bg-deep: #040812;
+            --glass-surface: linear-gradient(145deg, rgba(22, 35, 58, 0.62) 0%, rgba(9, 15, 28, 0.80) 100%);
+            --glass-border: rgba(255, 255, 255, 0.13);
+            --glass-specular: rgba(255, 255, 255, 0.28);
+            --accent-cyan: #00e5ff;
+            --accent-sky: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-violet: #a78bfa;
+            --accent-rose: #f43f5e;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-deep);
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.16) 0%, transparent 44%),
+                radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+                radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.12) 0%, transparent 52%),
+                linear-gradient(165deg, #030711 0%, #081223 50%, #040a16 100%);
+        }
+
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Ambient Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(75px);
+            pointer-events: none;
+            z-index: 0;
+            transition: background-color 0.7s ease, transform 12s ease-in-out;
+            animation: orbDrift 14s ease-in-out infinite alternate;
+        }
+        @keyframes orbDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(18px, -16px) scale(1.06); }
+        }
+
+        @keyframes tabSlideInRight {
+            from { opacity: 0; transform: translateX(26px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes tabSlideInLeft {
+            from { opacity: 0; transform: translateX(-26px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Mobile App Shell Wrapper */
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            height: 100dvh;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding-top: 0;
+            padding-bottom: calc(74px + var(--safe-bottom));
+        }
+
+        .tab-pager-viewport {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        .tab-pager-track {
+            display: flex;
+            width: 300%;
+            height: 100%;
+            will-change: transform;
+        }
+        .tab-view {
+            width: 33.333333%;
+            flex: 0 0 33.333333%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
+        .tab-view > * {
+            flex-shrink: 0;
+        }
+
+        /* Desktop Simulator Frame Modes (min-width: 600px) */
+        @media (min-width: 600px) {
+            body.preview-framed {
+                padding-top: 14px;
+                padding-bottom: 24px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            body.preview-framed .app-shell.phone-frame {
+                min-height: unset;
+                overflow-y: auto;
+                overflow-x: hidden;
+                border-radius: 42px;
+                border: 9px solid #151e30;
+                box-shadow:
+                    0 0 0 2px rgba(255, 255, 255, 0.14),
+                    0 32px 80px rgba(0, 0, 0, 0.88),
+                    0 0 45px rgba(0, 229, 255, 0.14);
+                background: rgba(6, 11, 20, 0.94);
+                padding-bottom: 84px;
+            }
+            body.preview-framed .app-shell.phone-frame .bottom-nav {
+                position: sticky;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                border-radius: 0 0 32px 32px;
+            }
+        }
+
+        /* Multi-layered 3D Glassmorphism Card */
+        .glass-3d {
+            background: var(--glass-surface);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid var(--glass-specular);
+            border-left: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow:
+                0 16px 34px -10px rgba(0, 0, 0, 0.68),
+                0 4px 10px rgba(0, 0, 0, 0.38),
+                inset 0 1px 1px rgba(255, 255, 255, 0.18);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease,
+                        background 0.25s ease,
+                        opacity 0.25s ease;
+        }
+
+        .tactile-btn {
+            min-width: 44px;
+            min-height: 44px;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.2s ease,
+                        border-color 0.2s ease;
+        }
+        .tactile-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Active Mode Pill Glow */
+        .mode-pill-active {
+            background: linear-gradient(145deg, rgba(0, 229, 255, 0.25) 0%, rgba(56, 189, 248, 0.16) 100%) !important;
+            border-color: rgba(0, 229, 255, 0.72) !important;
+            box-shadow:
+                0 10px 24px -6px rgba(0, 229, 255, 0.35),
+                inset 0 0 14px rgba(0, 229, 255, 0.22) !important;
+        }
+
+        /* 3D Toggle Switch */
+        .toggle-track {
+            width: 46px;
+            height: 26px;
+            border-radius: 999px;
+            background: rgba(6, 11, 20, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+            position: relative;
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            flex-shrink: 0;
+        }
+        .toggle-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #f1f5f9, #94a3b8);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65), inset 0 1px 1px #fff;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+        }
+        .toggle-track.active {
+            background: linear-gradient(90deg, rgba(0, 229, 255, 0.38), rgba(16, 185, 129, 0.48));
+            border-color: rgba(0, 229, 255, 0.75);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35), 0 0 12px rgba(0, 229, 255, 0.35);
+        }
+        .toggle-track.active .toggle-thumb {
+            transform: translateX(20px);
+            background: linear-gradient(145deg, #ffffff, #cffafe);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.9), inset 0 1px 2px #fff;
+        }
+
+        /* Circular Interactive Dial Container - Fluid across 320px to 430px+ */
+        .dial-container {
+            width: clamp(194px, 60vw, 272px);
+            height: clamp(194px, 60vw, 272px);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        @media (max-height: 700px) and (max-width: 480px) {
+            .dial-container {
+                width: clamp(184px, 54vw, 232px);
+                height: clamp(184px, 54vw, 232px);
+            }
+        }
+
+        /* Breathing Airflow Wave Ring around Active Dial */
+        @keyframes breathingWave {
+            0% {
+                transform: scale(0.84);
+                opacity: 0.45;
+            }
+            100% {
+                transform: scale(1.07);
+                opacity: 0;
+            }
+        }
+        .dial-wave-ring {
+            position: absolute;
+            inset: 6%;
+            border-radius: 50%;
+            border: 1.5px solid rgba(0, 229, 255, 0.42);
+            pointer-events: none;
+            z-index: 5;
+            animation: breathingWave 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .dial-wave-ring.wave-delayed {
+            animation-delay: 1.6s;
+        }
+        .app-powered-off .dial-wave-ring {
+            animation: none;
+            opacity: 0;
+        }
+
+        /* Tactile Start/Stop Breathing Aura & Press Ripple Animations */
+        @keyframes powerPulseOn {
+            0%, 100% {
+                box-shadow:
+                    0 14px 30px rgba(0, 0, 0, 0.82),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.25),
+                    inset 0 -6px 14px rgba(0, 0, 0, 0.78),
+                    0 0 22px rgba(0, 229, 255, 0.22),
+                    0 0 0 0 rgba(0, 229, 255, 0.35);
+            }
+            50% {
+                box-shadow:
+                    0 14px 30px rgba(0, 0, 0, 0.82),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.3),
+                    inset 0 -6px 14px rgba(0, 0, 0, 0.78),
+                    0 0 34px rgba(0, 229, 255, 0.45),
+                    0 0 0 7px rgba(0, 229, 255, 0);
+            }
+        }
+        @keyframes powerPulseOff {
+            0%, 100% {
+                box-shadow:
+                    0 12px 28px rgba(0, 0, 0, 0.88),
+                    inset 0 1.5px 2px rgba(255, 255, 255, 0.14),
+                    0 0 24px rgba(244, 63, 94, 0.26),
+                    0 0 0 0 rgba(244, 63, 94, 0.4);
+            }
+            50% {
+                box-shadow:
+                    0 12px 28px rgba(0, 0, 0, 0.88),
+                    inset 0 1.5px 2px rgba(255, 255, 255, 0.18),
+                    0 0 38px rgba(244, 63, 94, 0.48),
+                    0 0 0 8px rgba(244, 63, 94, 0);
+            }
+        }
+        @keyframes tapRippleBurst {
+            0% {
+                transform: scale(0.35);
+                opacity: 0.75;
+            }
+            100% {
+                transform: scale(1.65);
+                opacity: 0;
+            }
+        }
+        .power-tap-ripple {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: tapRippleBurst 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Central Tactile 3D Power Disc inside Rotary Dial */
+        .dial-center-power {
+            position: absolute;
+            inset: 17.5%;
+            border-radius: 50%;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 6px;
+            overflow: hidden;
+            background: radial-gradient(circle at 30% 22%, rgba(30, 50, 82, 0.96) 0%, rgba(7, 13, 25, 0.99) 100%);
+            border: 2px solid rgba(0, 229, 255, 0.55);
+            animation: powerPulseOn 3.2s ease-in-out infinite;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease,
+                        background 0.3s ease;
+        }
+        .dial-center-power::before {
+            content: '';
+            position: absolute;
+            top: 4%;
+            left: 16%;
+            right: 16%;
+            height: 26%;
+            border-radius: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        .dial-center-power:active {
+            transform: scale(0.93);
+        }
+        .dial-center-power.is-off {
+            background: radial-gradient(circle at 30% 22%, rgba(44, 18, 28, 0.96) 0%, rgba(10, 7, 14, 0.99) 100%);
+            border-color: rgba(244, 63, 94, 0.72);
+            animation: powerPulseOff 2.6s ease-in-out infinite;
+        }
+
+        /* Crisp Fluid Tabular Numerals */
+        .humidity-hero-num {
+            font-size: clamp(2.1rem, 9.5vw, 3.4rem);
+            line-height: 0.95;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Ultra-Compact Phone (< 360px) Refinements */
+        @media (max-width: 359px) {
+            .compact-card-pad {
+                padding: 0.65rem !important;
+            }
+            .dial-side-btn {
+                width: 40px !important;
+                height: 40px !important;
+                min-width: 40px !important;
+                min-height: 40px !important;
+            }
+            .telemetry-value-text {
+                font-size: 11px !important;
+                line-height: 1.2 !important;
+            }
+            .fan-btn-label {
+                font-size: 11px !important;
+            }
+        }
+
+        /* Sticky Thumb-Friendly Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            z-index: 40;
+            padding-bottom: max(10px, var(--safe-bottom));
+            padding-top: 8px;
+            padding-left: 12px;
+            padding-right: 12px;
+            background: linear-gradient(180deg, rgba(7, 12, 24, 0.82) 0%, rgba(4, 8, 18, 0.97) 100%);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Power Off Dimming */
+        .app-powered-off .secondary-control-card {
+            opacity: 0.44;
+            pointer-events: none;
+            filter: grayscale(0.65);
+        }
+        .app-powered-off .dial-side-btn {
+            opacity: 0.32;
+            pointer-events: none;
+        }
+
+        /* Child Lock Visual State & Shake Feedback */
+        .app-child-locked .lockable-control {
+            opacity: 0.65;
+        }
+        @keyframes shakeLock {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-3px); }
+        }
+        .shake-feedback {
+            animation: shakeLock 0.32s ease-in-out;
+        }
+
+        /* Animated SVG Fan Blades */
+        @keyframes spinBlade {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .fan-spin-slow { animation: spinBlade 2.5s linear infinite; transform-origin: center; }
+        .fan-spin-fast { animation: spinBlade 0.9s linear infinite; transform-origin: center; }
+        .app-powered-off .fan-spin-slow,
+        .app-powered-off .fan-spin-fast {
+            animation-play-state: paused;
+        }
+
+        /* Tank Alert Pulse */
+        @keyframes alertBorderPulse {
+            0%, 100% { border-color: rgba(244, 63, 94, 0.45); box-shadow: 0 0 12px rgba(244, 63, 94, 0.15); }
+            50% { border-color: rgba(244, 63, 94, 0.95); box-shadow: 0 0 24px rgba(244, 63, 94, 0.45); }
+        }
+        .tank-alert-pulse {
+            animation: alertBorderPulse 1.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Ambient Light Orbs -->
+    <div id="orbTop" class="ambient-orb w-72 h-72 bg-cyan-500/20 -top-10 -left-10"></div>
+    <div id="orbBottom" class="ambient-orb w-80 h-80 bg-sky-500/15 bottom-12 -right-12" style="animation-delay: -5s;"></div>
+
+    <!-- MAIN MOBILE APP SHELL -->
+    <div id="appShell" class="app-shell">
+
+        <!-- Non-blocking Floating Glass Toast -->
+        <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[380px] px-4 py-2.5 rounded-2xl bg-slate-950/95 border border-cyan-400/50 text-xs font-medium text-cyan-100 shadow-2xl flex items-center gap-2.5 backdrop-blur-xl">
+            <i data-lucide="info" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span id="toastText" class="leading-snug">Notificare sistem</span>
+        </div>
+
+        <!-- 1. COMPACT GLASS HEADER -->
+        <header class="sticky top-0 z-30 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 bg-slate-950/65 backdrop-blur-xl border-b border-white/10">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-sky-500/20 border border-cyan-300/35 flex items-center justify-center shadow-inner shrink-0">
+                    <i data-lucide="droplets" class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-[13.5px] sm:text-[15px] font-extrabold tracking-tight text-white truncate">
+                            Evoair <span class="text-cyan-400">Novadry 16 Smart</span>
+                        </h1>
+                    </div>
+                    <div class="flex items-center min-w-0 flex-wrap" style="gap:10px;">
+                        <button onclick="switchTab('tuya')" class="flex items-center text-[10px] sm:text-[11px] text-slate-300 hover:text-cyan-300 transition cursor-pointer truncate max-w-full" style="gap:6px;">
+                            <svg id="wifiSignalSvg" width="16" height="12" viewBox="0 0 16 12" style="display:inline-block;flex-shrink:0;" title="Semnal Wi-Fi">
+                                <rect x="0"   y="8" width="2.3" height="4"  rx="0.7" fill="rgba(148,163,184,0.28)"/>
+                                <rect x="3.4" y="6" width="2.3" height="6"  rx="0.7" fill="rgba(148,163,184,0.28)"/>
+                                <rect x="6.8" y="4" width="2.3" height="8"  rx="0.7" fill="rgba(148,163,184,0.28)"/>
+                                <rect x="10.2" y="2" width="2.3" height="10" rx="0.7" fill="rgba(148,163,184,0.28)"/>
+                                <rect x="13.6" y="0" width="2.3" height="12" rx="0.7" fill="rgba(148,163,184,0.28)"/>
+                            </svg>
+                            <span id="connLabel" class="truncate font-medium">ESP32</span>
+                        </button>
+                        <div id="sysMetricsBadge" class="flex items-center mono-font text-[9.5px] sm:text-[10px] text-slate-300 whitespace-nowrap" style="gap:9px;">
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="cpu" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysCpuVal">--%</span></span>
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="memory-stick" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysRamVal">--%</span></span>
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="hard-drive" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysFlashVal">--%</span></span>
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="thermometer" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysTempVal">--°C</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <span id="headerLockBadge" class="hidden px-1.5 sm:px-2 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-300 text-[10px] font-bold flex items-center gap-1">
+                    <i data-lucide="lock" class="w-3 h-3"></i>
+                </span>
+            </div>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- VIEWPAGER HORIZONTAL TRACK (CONTROL / PROGRAMARE / TUYA)  -->
+        <!-- ========================================================= -->
+        <div id="tabPagerViewport" class="tab-pager-viewport">
+          <div id="tabPagerTrack" class="tab-pager-track">
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 1: CONTROL (MAIN MOBILE DASHBOARD)                 -->
+        <!-- ========================================================= -->
+        <main id="tab-control" class="tab-view px-3 sm:px-3.5 pt-2.5 sm:pt-3 pb-4 flex flex-col gap-2.5 sm:gap-3">
+
+            <!-- SELECTOR SENZOR UMIDITATE: INTERN (EVOAIR) vs EXTERN (AHT21) -->
+            <section class="glass-3d compact-card-pad rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                        <i data-lucide="thermometer" class="w-3.5 h-3.5 text-cyan-300"></i>
+                        <span>Senzor Umiditate Activ</span>
+                    </div>
+                    <div id="dhtLiveBadge" class="text-[10.5px] sm:text-[11px] mono-font font-semibold text-cyan-300">
+                        AHT21: --% &bull; --°C
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="sensorBtn-internal" onclick="setSensorMode('internal')"
+                        class="tactile-btn !min-h-[38px] px-2.5 rounded-xl text-[11.5px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Intern (Evoair)</span>
+                        <span id="internHumMini" class="mono-font text-[10px] opacity-80">--%</span>
+                    </button>
+                    <button type="button" id="sensorBtn-external" onclick="setSensorMode('external')"
+                        class="tactile-btn !min-h-[38px] px-2.5 rounded-xl text-[11.5px] font-semibold text-slate-400 border border-white/10 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Extern (AHT21)</span>
+                        <span id="externHumMini" class="mono-font text-[10px] opacity-80">--%</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- HERO 3D GLASS CARD: CENTRAL ROTARY HUMIDITY WHEEL + POWER CORE -->
+            <section id="dialHeroCard" class="glass-3d compact-card-pad rounded-3xl p-3 sm:p-4 flex flex-col items-center relative overflow-hidden">
+                <!-- Top Mini Pill Strip: Power State & Timer Left -->
+                <div class="w-full flex items-center justify-between gap-1.5 mb-1.5">
+                    <div class="px-2.5 sm:px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center gap-1.5 shrink-0">
+                        <span id="heroStateDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+                        <span id="heroStateTag" class="text-[10.5px] sm:text-[11px] font-bold text-cyan-200">PORNIT · Activ</span>
+                    </div>
+
+                    <div class="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10 flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="clock" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400"></i>
+                        <span id="heroTimerText" class="text-[10.5px] sm:text-[11px] font-semibold text-slate-300 mono-font">Timer: Oprit</span>
+                    </div>
+                </div>
+
+                <!-- Central Interactive Dial flanked by Thumb-Friendly - and + Glass Buttons -->
+                <div class="w-full flex items-center justify-between gap-1 sm:gap-2 my-0.5">
+                    <!-- Minus 5% Button -->
+                    <button onclick="adjustTargetHumidity(-5)" id="dialMinusBtn" class="dial-side-btn lockable-control glass-3d tactile-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-cyan-300 shrink-0 cursor-pointer" aria-label="Scade umiditatea țintă cu 5%">
+                        <i data-lucide="minus" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Circular SVG Dial + Breathing Airflow Wave + Central Power Core -->
+                    <div class="dial-container">
+                        <!-- Subtle Breathing Airflow Particle Waves -->
+                        <div class="dial-wave-ring"></div>
+                        <div class="dial-wave-ring wave-delayed"></div>
+
+                        <svg id="humidityDialSvg" viewBox="0 0 280 280" class="w-full h-full relative z-10 cursor-pointer" style="touch-action: none;">
+                            <defs>
+                                <linearGradient id="novadryArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#00e5ff" />
+                                    <stop offset="50%" stop-color="#38bdf8" />
+                                    <stop offset="100%" stop-color="#10b981" />
+                                </linearGradient>
+                                <filter id="knobGlow" x="-40%" y="-40%" width="180%" height="180%">
+                                    <feGaussianBlur stdDeviation="4" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                            </defs>
+
+                            <!-- Outer Specular Bezel Ring -->
+                            <circle cx="140" cy="140" r="131" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="2" />
+
+                            <!-- Background Track (135° to 405°, 30%–80% in 5% steps) -->
+                            <path id="dialBgTrack" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="16" stroke-linecap="round" />
+
+                            <!-- Optimal Comfort Zone Arc (45% - 60%) -->
+                            <path id="dialComfortArc" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="16" stroke-linecap="round" />
+
+                            <!-- Active Target Progress Arc -->
+                            <path id="dialProgressArc" fill="none" stroke="url(#novadryArcGrad)" stroke-width="16" stroke-linecap="round" />
+
+                            <!-- Draggable 3D Glass Thumb Knob -->
+                            <g id="dialThumbKnob" filter="url(#knobGlow)">
+                                <circle cx="140" cy="140" r="14" fill="#091224" stroke="#00e5ff" stroke-width="3.5" />
+                                <circle cx="140" cy="140" r="5.5" fill="#ffffff" />
+                            </g>
+                        </svg>
+
+                        <!-- CENTRAL TACTILE 3D GLASS POWER DISC -->
+                        <button type="button" id="dialCenterPowerBtn" onclick="togglePower(event)" class="dial-center-power lockable-control gap-1 sm:gap-1.5" aria-label="Pornire sau Oprire Evoair Novadry 16 Smart">
+                            <!-- Ambient Room Humidity (humidity_current DP) -->
+                            <div id="dialHumidityRow" class="flex items-start justify-center transition-opacity">
+                                <span id="currentHumVal" class="humidity-hero-num font-extrabold text-white tracking-tight drop-shadow-[0_4px_16px_rgba(0,229,255,0.3)]">64</span>
+                                <span class="text-base sm:text-xl font-bold text-cyan-400 mt-0.5 sm:mt-1 ml-0.5">%</span>
+                            </div>
+
+                            <!-- Target Humidity / Mode Badge (Responsive Typography for 320px..430px) -->
+                            <div id="dialTargetPill" class="px-2 sm:px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center max-w-[92%]">
+                                <span id="targetHumLabel" class="text-[11px] sm:text-[13px] font-semibold text-cyan-200 leading-tight whitespace-nowrap">Auto: <strong class="mono-font font-extrabold text-white">50%</strong></span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Plus 5% Button -->
+                    <button onclick="adjustTargetHumidity(5)" id="dialPlusBtn" class="dial-side-btn lockable-control glass-3d tactile-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-cyan-300 shrink-0 cursor-pointer" aria-label="Crește umiditatea țintă cu 5%">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- OPERATING MODES (Real Evoair Novadry 16 Smart Modes) -->
+            <section class="secondary-control-card lockable-control glass-3d compact-card-pad rounded-3xl p-3 sm:p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
+                    <span class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        Mod Lucru
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <!-- 1. Auto / Dezumidificare -->
+                    <button onclick="setMode('auto')" id="mode-auto" class="mode-pill mode-pill-active glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                        <i data-lucide="droplet" class="w-4 h-4 text-cyan-300"></i>
+                        <span class="text-[10.5px] sm:text-[11px] font-bold text-white text-center leading-tight">Auto / Dezum.</span>
+                    </button>
+
+                    <!-- 2. Uscare Rufe -->
+                    <button onclick="setMode('laundry')" id="mode-laundry" class="mode-pill glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                        <i data-lucide="shirt" class="w-4 h-4 text-violet-300"></i>
+                        <span class="text-[10.5px] sm:text-[11px] font-semibold text-slate-200 text-center leading-tight">Uscare Rufe</span>
+                    </button>
+
+                    <!-- 3. Continuu -->
+                    <button onclick="setMode('continuous')" id="mode-continuous" class="mode-pill glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                        <i data-lucide="infinity" class="w-4 h-4 text-emerald-300"></i>
+                        <span class="text-[10.5px] sm:text-[11px] font-semibold text-slate-200 text-center leading-tight">Continuu</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- FAN SPEED SELECTOR (2 Real Speeds with Custom Animated Fan Blade SVGs) -->
+            <section class="secondary-control-card lockable-control glass-3d compact-card-pad rounded-3xl p-3 sm:p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
+                    <span class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 shrink-0">
+                        <!-- Custom Animated 4-Blade Fan SVG -->
+                        <svg id="fanHeaderBladeSvg" viewBox="0 0 24 24" class="w-4 h-4 text-cyan-400 fan-spin-slow">
+                            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor"/>
+                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2" fill="currentColor"/>
+                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor"/>
+                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor"/>
+                        </svg>
+                        Ventilator
+                    </span>
+                    <span id="fanSpeedBadge" class="text-[10.5px] sm:text-[11px] font-semibold text-cyan-300 mono-font truncate">Treapta 1 · ≤38 dB</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 sm:gap-2 bg-slate-950/65 p-1.5 rounded-2xl border border-white/10">
+                    <!-- Treapta 1 · Silențios -->
+                    <button onclick="setFanSpeed('low')" id="fan-low" class="fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-cyan-300 fan-spin-slow shrink-0">
+                            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor"/>
+                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2" fill="currentColor"/>
+                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor"/>
+                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor"/>
+                        </svg>
+                        <span class="fan-btn-label leading-tight text-center">Treapta 1 · Silențios</span>
+                    </button>
+
+                    <!-- Treapta 2 · Puternic -->
+                    <button onclick="setFanSpeed('high')" id="fan-high" class="fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-cyan-300 fan-spin-fast shrink-0">
+                            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor"/>
+                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2" fill="currentColor"/>
+                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor"/>
+                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor"/>
+                        </svg>
+                        <span class="fan-btn-label leading-tight text-center">Treapta 2 · Puternic</span>
+                        <i data-lucide="lock" id="fanHighLockIcon" class="hidden w-3.5 h-3.5 text-violet-300 shrink-0"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- AUXILIARY HARDWARE CONTROLS (2x2 Glass Grid) -->
+            <section class="grid grid-cols-2 gap-2 sm:gap-2.5">
+                <!-- 1. Blocare Copii (child_lock DP) -->
+                <div onclick="toggleChildLock()" class="glass-3d compact-card-pad tactile-btn rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 cursor-pointer border border-amber-400/25">
+                    <div class="flex items-center justify-between gap-1">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center shadow-inner shrink-0">
+                            <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
+                        </div>
+                        <div id="switch-childLock" class="toggle-track">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white">Blocare Copii</div>
+                        <div id="desc-childLock" class="text-[10.5px] sm:text-[11px] text-slate-400 font-medium leading-tight">Panou Deblocat</div>
+                    </div>
+                </div>
+
+                <!-- 2. UVC / ANION (Available in all 3 operating modes) -->
+                <div onclick="toggleUvcAnion()" class="secondary-control-card lockable-control glass-3d compact-card-pad tactile-btn rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 cursor-pointer border border-violet-400/25">
+                    <div class="flex items-center justify-between gap-1">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-violet-500/20 border border-violet-400/35 flex items-center justify-center shadow-inner shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-violet-300"></i>
+                        </div>
+                        <div id="switch-uvcAnion" class="toggle-track active">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white">UVC / ANION</div>
+                        <div id="desc-uvcAnion" class="text-[10.5px] sm:text-[11px] text-violet-300 font-medium leading-tight">Activ · Sterilizare Aer</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 2: PROGRAMARE (TIMER 1–24H & ESP32 AUTOMATION)     -->
+        <!-- ========================================================= -->
+        <section id="tab-schedule" class="tab-view px-3 sm:px-3.5 pt-3 pb-4 flex flex-col gap-3">
+            <!-- Hardware Timer Card (1-24h countdown_set DP) -->
+            <div class="secondary-control-card lockable-control glass-3d rounded-3xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
+                            <i data-lucide="timer" class="w-4 h-4 text-cyan-300"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-white">Timer Oprire (1–24h)</h2>
+                            <p class="text-[11px] text-slate-400">DP 12 <span class="mono-font text-cyan-300">countdown_set</span> integrat în placă</p>
+                        </div>
+                    </div>
+                    <span id="timerBigBadge" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-200 mono-font">
+                        Dezactivat
+                    </span>
+                </div>
+
+                <!-- Animated Countdown Progress Bar -->
+                <div class="w-full h-2 rounded-full bg-slate-900/90 border border-white/10 overflow-hidden mb-3">
+                    <div id="timerProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+
+                <div class="my-3">
+                    <input id="timerRangeInput" type="range" min="0" max="24" step="1" value="0" oninput="setTimerHours(this.value)"
+                        class="w-full h-2.5 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    <div class="flex justify-between text-[10px] text-slate-400 mono-font mt-1.5">
+                        <span>0h</span>
+                        <span>6h</span>
+                        <span>12h</span>
+                        <span>18h</span>
+                        <span>24h</span>
+                    </div>
+                </div>
+
+                <!-- Quick Hardware Preset Chips -->
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="setTimerHours(0)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-slate-300 cursor-pointer">Oprit</button>
+                    <button onclick="setTimerHours(2)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">2 Ore</button>
+                    <button onclick="setTimerHours(4)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">4 Ore</button>
+                    <button onclick="setTimerHours(8)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">8 Ore</button>
+                </div>
+            </div>
+
+            <!-- ESP32 Editable Local Automations -->
+            <div class="glass-3d rounded-3xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="calendar-clock" class="w-4 h-4 text-sky-300"></i>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Automatizări Locale ESP32</h3>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold">Editabil · NVS</span>
+                </div>
+
+                <!-- Rule 1: Fan speed schedule -->
+                <div class="p-3 rounded-2xl bg-slate-950/60 border border-white/10 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-white">Program 1 · Viteză Ventilator</div>
+                            <div class="text-[11px] text-slate-400">Ex: mod silențios pe timpul nopții</div>
+                        </div>
+                        <div id="schedNightToggle" onclick="this.classList.toggle('active')" class="toggle-track cursor-pointer">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">De la</label>
+                            <input id="schedNightStart" type="time" value="22:30" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Până la</label>
+                            <input id="schedNightEnd" type="time" value="07:00" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Ventilator</label>
+                            <select id="schedNightFan" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white outline-none focus:border-cyan-400">
+                                <option value="low">Silențios (1)</option>
+                                <option value="high">Rapid (2)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rule 2: Target humidity schedule -->
+                <div class="p-3 rounded-2xl bg-slate-950/60 border border-white/10 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-white">Program 2 · Țintă Umiditate</div>
+                            <div class="text-[11px] text-slate-400">Ajustează automat ținta RH (mod Intern)</div>
+                        </div>
+                        <div id="schedDayToggle" onclick="this.classList.toggle('active')" class="toggle-track cursor-pointer">
+                            <div class="toggle-thumb"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">De la</label>
+                            <input id="schedDayStart" type="time" value="09:00" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Până la</label>
+                            <input id="schedDayEnd" type="time" value="18:00" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Țintă (%)</label>
+                            <input id="schedDayRh" type="number" min="30" max="80" step="5" value="50" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="saveLocalSchedules()" class="tactile-btn !min-h-[42px] w-full rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-xs font-bold text-cyan-100 cursor-pointer">
+                    Salvează Automatizările în ESP32
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 3: TUYA CLOUD AUTO-DETECT & DATA POINTS            -->
+        <!-- ========================================================= -->
+        <section id="tab-tuya" class="tab-view px-3 sm:px-3.5 pt-3 pb-4 flex flex-col gap-3">
+            <!-- Conectare la Modulul ESP32 din Aplicația Android -->
+            <div id="androidLanCard" class="hidden glass-3d rounded-3xl p-4 flex flex-col gap-2.5 border border-cyan-400/25">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="router" class="w-4 h-4 text-cyan-300"></i>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Conexiune Modul ESP32 (LAN)</h2>
+                    </div>
+                    <span id="androidLanHost" class="mono-font text-[11px] text-cyan-300 bg-slate-950/70 px-2.5 py-1 rounded-xl border border-white/10">evoair.local</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Dacă routerul a alocat un alt IP plăcuței ESP32, apasă butonul de mai jos pentru scanare automată sau introducere manuală.
+                </p>
+                <button type="button" onclick="window.AndroidLanBridge && window.AndroidLanBridge.openLanDialog()"
+                    class="tactile-btn !min-h-[40px] w-full rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-xs font-bold text-cyan-100 cursor-pointer">
+                    Schimbă / Scanează IP ESP32
+                </button>
+            </div>
+
+            <!-- Conectare Automata din Cont Tuya Cloud (doar Client ID & Client Secret) -->
+            <div class="glass-3d rounded-3xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="wifi" class="w-4 h-4 text-cyan-300"></i>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Cont Tuya Cloud (Detectare Automată)</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                        <label class="block text-[10.5px] text-slate-400 mb-1">Regiune</label>
+                        <select id="cfgTuyaReg" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                            <option value="eu">Europa (eu)</option>
+                            <option value="us">America (us)</option>
+                            <option value="cn">China (cn)</option>
+                            <option value="in">India (in)</option>
+                        </select>
+                    </div>
+                    <div style="grid-column: span 2 / span 2;">
+                        <label class="block text-[10.5px] text-slate-400 mb-1">Tuya Client ID</label>
+                        <input id="cfgTuyaCid" type="text" placeholder="Client ID din iot.tuya.com" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <div class="text-xs">
+                    <label class="block text-[10.5px] text-slate-400 mb-1">Tuya Client Secret</label>
+                    <input id="cfgTuyaSec" type="password" placeholder="Lasă gol dacă este deja salvat" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                </div>
+
+                <button type="button" onclick="discoverTuyaCloud()" id="btnDiscoverCloud"
+                    class="tactile-btn !min-h-[42px] w-full rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-xs font-extrabold text-emerald-200 cursor-pointer">
+                    Detectează &amp; Conectează Automat Evoair
+                </button>
+
+                <div id="discoverStatusBox" class="hidden text-[11px] bg-slate-950/75 border border-cyan-400/25 rounded-2xl p-2.5 text-cyan-200 leading-relaxed"></div>
+
+                <div class="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-white/10">
+                    <div>
+                        <label class="block text-[10.5px] text-slate-400 mb-1">GPIO Fallback (DHT22)</label>
+                        <input id="cfgDhtGpio" type="number" min="0" max="39" value="4" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] text-slate-400 mb-1">Histerezis (±%)</label>
+                        <input id="cfgExtHyst" type="number" min="1" max="5" value="2" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] text-slate-400 mb-1">Pauză Comp. (s)</label>
+                        <input id="cfgCompGuard" type="number" min="30" max="600" value="180" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <details class="pt-1 border-t border-white/10">
+                    <summary class="text-[11px] font-bold text-cyan-300 cursor-pointer">Avansat (Editare Manuală LAN)</summary>
+                    <div class="flex flex-col gap-2 mt-2 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10.5px] text-slate-400 mb-1">IP Detectat</label>
+                                <input id="cfgTuyaIp" type="text" placeholder="auto" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                            </div>
+                            <div>
+                                <label class="block text-[10.5px] text-slate-400 mb-1">Protocol</label>
+                                <select id="cfgTuyaVer" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                                    <option value="auto">Auto (3.5→3.3)</option>
+                                    <option value="3.5">v3.5</option>
+                                    <option value="3.4">v3.4</option>
+                                    <option value="3.3">v3.3</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Device ID (auto)</label>
+                            <input id="cfgTuyaDid" type="text" placeholder="completat automat" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] text-slate-400 mb-1">Local Key (auto)</label>
+                            <input id="cfgTuyaKey" type="password" placeholder="completată automat din Cloud" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                        </div>
+                    </div>
+                </details>
+
+                <button type="button" onclick="saveEspSettings()"
+                    class="tactile-btn !min-h-[40px] w-full rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-xs font-bold text-cyan-100 cursor-pointer">
+                    Salvează Setările AHT21 / Tuya
+                </button>
+            </div>
+
+            <!-- Mod Eco ESP32 (Auto-calibrare Wi-Fi) -->
+            <div class="glass-3d rounded-3xl p-4 flex flex-col gap-2.5 border border-emerald-400/25">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0">
+                            <i data-lucide="leaf" class="w-4 h-4 text-emerald-300"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-white">Mod Eco ESP32 (Wi-Fi Auto-Calibrat)</div>
+                            <div id="ecoStatusLine" class="text-[10.5px] text-emerald-300/90 mono-font">Dezactivat · Putere TX maximă</div>
+                        </div>
+                    </div>
+                    <div id="ecoModeToggle" onclick="toggleEcoMode()" class="toggle-track cursor-pointer shrink-0">
+                        <div class="toggle-thumb"></div>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Reduce consumul de energie și încălzirea ESP32 prin <span class="text-slate-200 font-semibold">Auto Light-Sleep</span>, <span class="text-slate-200 font-semibold">scalare dinamică CPU (40–80 MHz)</span>, <span class="text-slate-200 font-semibold">Modem-Sleep</span> și ajustarea automată a puterii de emisie Wi-Fi (RSSI).
+                </p>
+            </div>
+
+            <!-- Live Real Tuya Data Points JSON Inspector -->
+            <div class="glass-3d rounded-3xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                        <i data-lucide="code-2" class="w-4 h-4"></i>
+                        Tuya Data Points Reale (JSON)
+                    </span>
+                    <button onclick="copyTuyaJson()" class="tactile-btn !min-h-[34px] px-3 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-[11px] font-bold text-cyan-200 flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Copiază JSON</span>
+                    </button>
+                </div>
+
+                <pre id="tuyaJsonInspector" class="mono-font text-[11px] leading-relaxed text-emerald-300 bg-slate-950/85 border border-white/10 rounded-2xl p-3.5 overflow-x-auto select-all">{}</pre>
+
+                <div class="text-[11px] text-slate-400 leading-relaxed">
+                    DP-uri reale Evoair Novadry 16 Smart: <span class="mono-font text-cyan-300">1 (switch)</span>, <span class="mono-font text-cyan-300">3 (target)</span>, <span class="mono-font text-cyan-300">4 (fan)</span>, <span class="mono-font text-cyan-300">5 (mode)</span>, <span class="mono-font text-cyan-300">6 (humidity)</span>, <span class="mono-font text-cyan-300">10 (anion)</span>, <span class="mono-font text-cyan-300">16 (child_lock)</span>, <span class="mono-font text-cyan-300">17 (countdown)</span>, <span class="mono-font text-cyan-300">19 (fault)</span>.
+                </div>
+            </div>
+        </section>
+
+          </div>
+        </div>
+
+        <!-- STICKY THUMB-FRIENDLY BOTTOM NAVIGATION BAR -->
+        <nav class="bottom-nav" aria-label="Navigație principală">
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="switchTab('control')" id="nav-control" class="nav-btn tactile-btn !min-h-[48px] rounded-2xl bg-cyan-500/20 border border-cyan-400/45 text-cyan-300 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    <span class="text-[11px] font-bold">Control</span>
+                </button>
+
+                <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn tactile-btn !min-h-[48px] rounded-2xl border border-transparent text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span class="text-[11px] font-semibold">Programare</span>
+                </button>
+
+                <button onclick="switchTab('tuya')" id="nav-tuya" class="nav-btn tactile-btn !min-h-[48px] rounded-2xl border border-transparent text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                    <span class="text-[11px] font-semibold">Tuya DP</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        if (window.lucide) lucide.createIcons();
+        else {
+            const _svgs = {
+                droplets: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+                cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+                'memory-stick': '<path d="M6 19v-3M10 19v-3M14 19v-3M18 19v-3M8 11V9M16 11V9M12 11V9M2 15h20M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.837V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.837Z"/>',
+                'hard-drive': '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+                leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+                thermometer: '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>',
+                clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+                minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
+                plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+                layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+                lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+                sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
+                snowflake: '<line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/>',
+                'rotate-ccw': '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+                timer: '<line x1="10" y1="2" x2="14" y2="2"/><circle cx="12" cy="14" r="8"/><line x1="12" y1="14" x2="15" y2="11"/>',
+                'calendar-clock': '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>',
+                wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+                'code-2': '<polyline points="18 16 22 12 18 8"/><polyline points="6 8 2 12 6 16"/>',
+                copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+                'sliders-horizontal': '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>',
+                'alert-triangle': '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+            };
+            document.querySelectorAll('i[data-lucide]').forEach(el => {
+                const name = el.getAttribute('data-lucide');
+                const cls = el.getAttribute('class') || 'w-4 h-4';
+                const sty = el.getAttribute('style') || '';
+                const inner = _svgs[name] || '<circle cx="12" cy="12" r="8"/>';
+                el.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}"${sty ? ` style="${sty}"` : ''}${el.id ? ` id="${el.id}"` : ''}>${inner}</svg>`;
+            });
+        }
+        let _apAutoSwitched = false;
+
+        const CX = 140, CY = 140, RADIUS = 108;
+        const ANGLE_START = 135, ANGLE_END = 405, HUM_MIN = 30, HUM_MAX = 80;
+
+        const state = {
+            dp_1_switch: false,
+            dp_2_dehumidify_set_value: 50,
+            saved_auto_target_humidity: 50,
+            dp_4_fan_speed_enum: 'low',
+            dp_5_mode: 'auto',          // 'auto' | 'laundry' | 'continuous'
+            dp_7_child_lock: false,
+            dp_10_uvc_anion: false,
+            dp_12_countdown_set: 0,
+            dp_16_humidity_current: 0,
+            fault_tank_full: false,
+            fault_defrost: false,
+            sensor_mode: 'internal',    // 'internal' | 'external'
+            ext_hyst_rh: 2,
+            dht_ok: false,
+            dht_humidity: 0,
+            dht_temp_c: 0,
+            comp_guard_rem_s: 0,
+            raw_dps: {},
+            tuya_ok: false
+        };
+
+        const modeDescriptions = {
+            auto: 'Auto (30–80% · Viteză reglabilă)',
+            laundry: 'Uscare Rufe (Treapta 2 blocată)',
+            continuous: 'Continuu (Ignoră senzorul intern)'
+        };
+        const uiModeToTuya = { auto: 'dehumidify', laundry: 'drying', continuous: 'cleaning' };
+        const tuyaModeToUi = { dehumidify: 'auto', drying: 'laundry', cleaning: 'continuous', clean: 'continuous', continuous: 'continuous' };
+
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toastBanner');
+            document.getElementById('toastText').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function checkChildLockBlocked() {
+            if (!state.dp_7_child_lock) return false;
+            const shell = document.getElementById('appShell');
+            shell.classList.remove('shake-feedback');
+            void shell.offsetWidth;
+            shell.classList.add('shake-feedback');
+            showToast('Blocare Copii activă! Dezactivează blocarea pentru a modifica.');
+            return true;
+        }
+
+        const TAB_ORDER = ['control', 'schedule', 'tuya'];
+        let _curTabIdx = 0;
+
+        function setPagerPosition(idx, animate) {
+            const track = document.getElementById('tabPagerTrack');
+            const vp = document.getElementById('tabPagerViewport');
+            if (!track || !vp) return;
+            const w = vp.clientWidth || window.innerWidth;
+            track.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+            track.style.transform = `translate3d(${-idx * w}px, 0, 0)`;
+        }
+
+        function switchTab(tabName, animate = true) {
+            const nextIdx = TAB_ORDER.indexOf(tabName);
+            if (nextIdx >= 0) _curTabIdx = nextIdx;
+            setPagerPosition(_curTabIdx, animate);
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn tactile-btn !min-h-[48px] rounded-2xl border border-transparent text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer';
+            });
+            document.getElementById(`nav-${tabName}`).className =
+                'nav-btn tactile-btn !min-h-[48px] rounded-2xl bg-cyan-500/20 border border-cyan-400/45 text-cyan-300 flex flex-col items-center justify-center gap-0.5 cursor-pointer';
+            if (tabName === 'tuya' || tabName === 'schedule') loadEspSettings();
+        }
+
+        (function initSwipeTabs() {
+            const vp = document.getElementById('tabPagerViewport');
+            const track = document.getElementById('tabPagerTrack');
+            if (!vp || !track) return;
+
+            let sx = 0, sy = 0, startTime = 0;
+            let tracking = false, axisLocked = null; // null | 'h' | 'v'
+            let lastDx = 0;
+
+            vp.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                if (e.target.closest('#humidityDialSvg, input, select, textarea, pre')) { tracking = false; return; }
+                sx = e.touches[0].clientX;
+                sy = e.touches[0].clientY;
+                startTime = Date.now();
+                lastDx = 0;
+                axisLocked = null;
+                tracking = true;
+                track.style.transition = 'none';
+            }, { passive: true });
+
+            vp.addEventListener('touchmove', (e) => {
+                if (!tracking || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - sx;
+                const dy = e.touches[0].clientY - sy;
+
+                if (axisLocked === null) {
+                    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                    axisLocked = (Math.abs(dx) > Math.abs(dy) * 1.15) ? 'h' : 'v';
+                }
+                if (axisLocked === 'v') {
+                    tracking = false;
+                    return;
+                }
+
+                e.preventDefault();
+                const w = vp.clientWidth || window.innerWidth;
+                let effDx = dx;
+                if ((_curTabIdx === 0 && dx > 0) || (_curTabIdx === TAB_ORDER.length - 1 && dx < 0)) {
+                    effDx = dx * 0.25; // elastic edge resistance
+                }
+                lastDx = effDx;
+                track.style.transform = `translate3d(${-_curTabIdx * w + effDx}px, 0, 0)`;
+            }, { passive: false });
+
+            function finishSwipe() {
+                if (!tracking) return;
+                tracking = false;
+                if (axisLocked !== 'h') {
+                    setPagerPosition(_curTabIdx, true);
+                    return;
+                }
+                const w = vp.clientWidth || window.innerWidth;
+                const dt = Math.max(1, Date.now() - startTime);
+                const velocity = Math.abs(lastDx) / dt;
+                const threshold = w * 0.22;
+                let targetIdx = _curTabIdx;
+                if (lastDx < -threshold || (lastDx < -30 && velocity > 0.35)) {
+                    targetIdx = Math.min(TAB_ORDER.length - 1, _curTabIdx + 1);
+                } else if (lastDx > threshold || (lastDx > 30 && velocity > 0.35)) {
+                    targetIdx = Math.max(0, _curTabIdx - 1);
+                }
+                switchTab(TAB_ORDER[targetIdx], true);
+            }
+
+            vp.addEventListener('touchend', finishSwipe, { passive: true });
+            vp.addEventListener('touchcancel', finishSwipe, { passive: true });
+            window.addEventListener('resize', () => setPagerPosition(_curTabIdx, false));
+
+            const lanCard = document.getElementById('androidLanCard');
+            const lanHost = document.getElementById('androidLanHost');
+            if (lanCard && window.AndroidLanBridge) {
+                lanCard.classList.remove('hidden');
+                if (lanHost && window.AndroidLanBridge.getHost) {
+                    lanHost.textContent = window.AndroidLanBridge.getHost();
+                }
+            }
+
+            const hdr = document.querySelector('header');
+            if (hdr && window.AndroidLanBridge) {
+                let pressT = null;
+                hdr.addEventListener('touchstart', () => {
+                    pressT = setTimeout(() => { window.AndroidLanBridge.openLanDialog(); }, 650);
+                }, { passive: true });
+                hdr.addEventListener('touchend', () => { if (pressT) clearTimeout(pressT); }, { passive: true });
+                hdr.addEventListener('touchmove', () => { if (pressT) clearTimeout(pressT); }, { passive: true });
+            }
+        })();
+
+        async function sendControlCmd(payload) {
+            try {
+                const res = await fetch('/api/control', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    showToast(data.error || 'Eroare trimitere comandă Tuya');
+                    return false;
+                }
+                setTimeout(pollStatus, 350);
+                return true;
+            } catch (_) {
+                showToast('ESP32 offline sau inaccesibil');
+                return false;
+            }
+        }
+
+        function setSensorMode(mode) {
+            if (checkChildLockBlocked()) return;
+            if (mode === 'external' && !state.dht_ok) {
+                showToast('Atenție: Senzorul AHT21 nu este detectat pe I2C!');
+            }
+            state.sensor_mode = mode;
+            if (mode === 'external' && state.dp_5_mode === 'auto') {
+                state.dp_5_mode = 'continuous';
+            }
+            syncSensorModeUI();
+            renderHumidityDial();
+            sendControlCmd({ sensor_mode: mode });
+            showToast(mode === 'external' ? 'Senzor Extern (AHT21) activat — mod Continuu/Rufe' : 'Senzor Intern (Evoair) activat');
+        }
+
+        function syncSensorModeUI() {
+            const isExt = (state.sensor_mode === 'external');
+            const bInt = document.getElementById('sensorBtn-internal');
+            const bExt = document.getElementById('sensorBtn-external');
+            const autoBtn = document.getElementById('mode-auto');
+
+            bInt.className = isExt
+                ? 'tactile-btn !min-h-[38px] px-2.5 rounded-xl text-[11.5px] font-semibold text-slate-400 border border-white/10 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer'
+                : 'tactile-btn !min-h-[38px] px-2.5 rounded-xl text-[11.5px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 flex items-center justify-center gap-1.5 cursor-pointer';
+            bExt.className = isExt
+                ? 'tactile-btn !min-h-[38px] px-2.5 rounded-xl text-[11.5px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/45 flex items-center justify-center gap-1.5 cursor-pointer'
+                : 'tactile-btn !min-h-[38px] px-2.5 rounded-xl text-[11.5px] font-semibold text-slate-400 border border-white/10 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer';
+
+            if (autoBtn) {
+                autoBtn.classList.toggle('opacity-40', isExt);
+                autoBtn.classList.toggle('cursor-not-allowed', isExt);
+            }
+
+            const dhtBadge = document.getElementById('dhtLiveBadge');
+            const extMini = document.getElementById('externHumMini');
+            const intMini = document.getElementById('internHumMini');
+            if (dhtBadge) {
+                dhtBadge.textContent = state.dht_ok
+                    ? `AHT21: ${state.dht_humidity.toFixed(1)}% • ${state.dht_temp_c.toFixed(1)}°C`
+                    : 'AHT21: Neconectat';
+            }
+            if (extMini) extMini.textContent = state.dht_ok ? `${Math.round(state.dht_humidity)}%` : '--%';
+            if (intMini) intMini.textContent = state.dp_16_humidity_current > 0 ? `${state.dp_16_humidity_current}%` : '--%';
+        }
+
+        function togglePower() {
+            if (checkChildLockBlocked()) return;
+            if (!state.dp_1_switch && state.fault_tank_full) {
+                showToast('Nu poate porni: Rezervorul de apă este plin sau scos!');
+                return;
+            }
+            state.dp_1_switch = !state.dp_1_switch;
+            const centerBtn = document.getElementById('dialCenterPowerBtn');
+            const ripple = document.createElement('span');
+            ripple.className = 'power-tap-ripple';
+            ripple.style.background = state.dp_1_switch
+                ? 'radial-gradient(circle, rgba(0, 229, 255, 0.55) 0%, transparent 70%)'
+                : 'radial-gradient(circle, rgba(244, 63, 94, 0.55) 0%, transparent 70%)';
+            centerBtn.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 580);
+            syncPowerVisualState();
+            sendControlCmd({ power: state.dp_1_switch });
+        }
+
+        function syncPowerVisualState() {
+            const shell = document.getElementById('appShell');
+            const centerBtn = document.getElementById('dialCenterPowerBtn');
+            const heroDot = document.getElementById('heroStateDot');
+            const heroTag = document.getElementById('heroStateTag');
+            const humRow = document.getElementById('dialHumidityRow');
+            const shownHum = (state.sensor_mode === 'external' && state.dht_ok)
+                ? Math.round(state.dht_humidity)
+                : state.dp_16_humidity_current;
+            document.getElementById('currentHumVal').textContent = shownHum > 0 ? shownHum : '--';
+
+            if (state.dp_1_switch) {
+                shell.classList.remove('app-powered-off');
+                centerBtn.classList.remove('is-off');
+                heroDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]';
+                heroTag.textContent = 'PORNIT · Activ';
+                heroTag.className = 'text-[10.5px] sm:text-[11px] font-bold text-cyan-200';
+                humRow.classList.remove('opacity-55');
+            } else {
+                shell.classList.add('app-powered-off');
+                centerBtn.classList.add('is-off');
+                heroDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                heroTag.textContent = 'STANDBY · Oprit';
+                heroTag.className = 'text-[10.5px] sm:text-[11px] font-bold text-rose-300';
+                humRow.classList.add('opacity-55');
+            }
+            renderHumidityDial();
+            updateSystemTelemetry();
+        }
+
+        function updateSystemTelemetry() {
+            const orbTop = document.getElementById('orbTop');
+            const orbBottom = document.getElementById('orbBottom');
+            if (!state.dp_1_switch) {
+                orbTop.className = 'ambient-orb w-72 h-72 bg-slate-600/15 -top-10 -left-10';
+                orbBottom.className = 'ambient-orb w-80 h-80 bg-cyan-900/15 bottom-12 -right-12';
+            } else if (state.dp_5_mode === 'continuous') {
+                orbTop.className = 'ambient-orb w-72 h-72 bg-emerald-500/22 -top-10 -left-10';
+            } else if (state.dp_5_mode === 'laundry') {
+                orbTop.className = 'ambient-orb w-72 h-72 bg-violet-500/22 -top-10 -left-10';
+            } else {
+                orbTop.className = 'ambient-orb w-72 h-72 bg-cyan-500/22 -top-10 -left-10';
+            }
+        }
+
+        function setMode(mode) {
+            if (checkChildLockBlocked()) return;
+            if (state.sensor_mode === 'external' && mode === 'auto') {
+                showToast('Cu senzorul extern AHT21 aparatul rulează doar în Continuu sau Uscare Rufe!');
+                return;
+            }
+            const cmd = { mode: uiModeToTuya[mode] || 'dehumidify' };
+            if (!state.dp_1_switch) {
+                state.dp_1_switch = true;
+                cmd.power = true;
+            }
+            state.dp_5_mode = mode;
+            syncModeButtonsUI();
+            if (mode === 'laundry') {
+                state.dp_4_fan_speed_enum = 'high';
+            }
+            syncFanSpeedUI();
+            renderHumidityDial();
+            updateSystemTelemetry();
+            sendControlCmd(cmd);
+        }
+
+        function syncModeButtonsUI() {
+            document.querySelectorAll('.mode-pill').forEach(pill => pill.classList.remove('mode-pill-active'));
+            const mBtn = document.getElementById(`mode-${state.dp_5_mode}`);
+            if (mBtn) mBtn.classList.add('mode-pill-active');
+        }
+
+        function setFanSpeed(speed) {
+            if (checkChildLockBlocked()) return;
+            if (state.dp_5_mode === 'laundry' && speed === 'low') {
+                showToast('În modul Uscare Rufe, Treapta 2 este blocată automat.');
+                return;
+            }
+            state.dp_4_fan_speed_enum = speed;
+            syncFanSpeedUI();
+            sendControlCmd({ fan_speed: speed });
+        }
+
+        function syncFanSpeedUI() {
+            const btnLow = document.getElementById('fan-low');
+            const btnHigh = document.getElementById('fan-high');
+            const lockIcon = document.getElementById('fanHighLockIcon');
+            const headerBlade = document.getElementById('fanHeaderBladeSvg');
+            const badge = document.getElementById('fanSpeedBadge');
+            headerBlade.classList.remove('fan-spin-slow', 'fan-spin-fast');
+
+            if (state.dp_5_mode === 'laundry') state.dp_4_fan_speed_enum = 'high';
+            btnLow.style.opacity = (state.dp_5_mode === 'laundry') ? '0.35' : '1';
+            if (state.dp_4_fan_speed_enum === 'low') {
+                btnLow.className = 'fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer';
+                btnHigh.className = 'fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer';
+                lockIcon.classList.add('hidden');
+                headerBlade.classList.add('fan-spin-slow');
+                badge.textContent = 'Treapta 1 · ≤38 dB';
+            } else {
+                btnLow.className = 'fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer';
+                btnHigh.className = 'fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer';
+                headerBlade.classList.add('fan-spin-fast');
+                if (state.dp_5_mode === 'laundry') {
+                    lockIcon.classList.remove('hidden');
+                    badge.textContent = 'Treapta 2 (Blocată)';
+                } else {
+                    lockIcon.classList.add('hidden');
+                    badge.textContent = 'Treapta 2 · Puternic';
+                }
+            }
+        }
+
+        function toggleChildLock() {
+            state.dp_7_child_lock = !state.dp_7_child_lock;
+            syncChildLockUI();
+            sendControlCmd({ child_lock: state.dp_7_child_lock });
+        }
+
+        function syncChildLockUI() {
+            document.getElementById('switch-childLock').classList.toggle('active', state.dp_7_child_lock);
+            const desc = document.getElementById('desc-childLock');
+            desc.textContent = state.dp_7_child_lock ? 'Panou Blocat' : 'Panou Deblocat';
+            desc.className = state.dp_7_child_lock ? 'text-[10.5px] sm:text-[11px] text-amber-300 font-medium leading-tight' : 'text-[10.5px] sm:text-[11px] text-slate-400 font-medium leading-tight';
+            document.getElementById('appShell').classList.toggle('app-child-locked', state.dp_7_child_lock);
+            document.getElementById('headerLockBadge').classList.toggle('hidden', !state.dp_7_child_lock);
+        }
+
+        function toggleUvcAnion() {
+            if (checkChildLockBlocked()) return;
+            state.dp_10_uvc_anion = !state.dp_10_uvc_anion;
+            syncAnionUI();
+            sendControlCmd({ anion: state.dp_10_uvc_anion });
+        }
+
+        function syncAnionUI() {
+            document.getElementById('switch-uvcAnion').classList.toggle('active', state.dp_10_uvc_anion);
+            const desc = document.getElementById('desc-uvcAnion');
+            desc.textContent = state.dp_10_uvc_anion ? 'Activ · Sterilizare Aer' : 'Oprit';
+            desc.className = state.dp_10_uvc_anion ? 'text-[10.5px] sm:text-[11px] text-violet-300 font-medium leading-tight' : 'text-[10.5px] sm:text-[11px] text-slate-400 font-medium leading-tight';
+        }
+
+        async function saveLocalSchedules() {
+            const body = {
+                sched_night_en: document.getElementById('schedNightToggle').classList.contains('active'),
+                sched_night_start: document.getElementById('schedNightStart').value || '22:30',
+                sched_night_end: document.getElementById('schedNightEnd').value || '07:00',
+                sched_night_fan: document.getElementById('schedNightFan').value || 'low',
+                sched_day_en: document.getElementById('schedDayToggle').classList.contains('active'),
+                sched_day_start: document.getElementById('schedDayStart').value || '09:00',
+                sched_day_end: document.getElementById('schedDayEnd').value || '18:00',
+                sched_day_rh: Math.min(80, Math.max(30, parseInt(document.getElementById('schedDayRh').value, 10) || 50)),
+            };
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const d = await res.json();
+                showToast(res.ok && d.ok ? 'Automatizări salvate în ESP32!' : (d.error || 'Eroare salvare automatizări'));
+            } catch (_) {
+                showToast('Eroare comunicare cu ESP32');
+            }
+        }
+
+        function setTimerHours(hrs) {
+            if (checkChildLockBlocked()) return;
+            state.dp_12_countdown_set = parseInt(hrs, 10) || 0;
+            syncTimerUI();
+            sendControlCmd({ countdown: state.dp_12_countdown_set });
+        }
+
+        function syncTimerUI() {
+            document.getElementById('timerRangeInput').value = state.dp_12_countdown_set;
+            document.getElementById('timerProgressBar').style.width = `${(state.dp_12_countdown_set / 24) * 100}%`;
+            document.getElementById('timerBigBadge').textContent = state.dp_12_countdown_set === 0 ? 'Dezactivat' : `Oprire în ${state.dp_12_countdown_set}h`;
+            document.getElementById('heroTimerText').textContent = state.dp_12_countdown_set === 0 ? 'Timer: Oprit' : `Timer: ${state.dp_12_countdown_set}h`;
+        }
+
+        const dialSvg = document.getElementById('humidityDialSvg');
+        const dialBgTrack = document.getElementById('dialBgTrack');
+        const dialComfortArc = document.getElementById('dialComfortArc');
+        const dialProgressArc = document.getElementById('dialProgressArc');
+        const dialThumbKnob = document.getElementById('dialThumbKnob');
+
+        function polarToXY(cx, cy, r, deg) {
+            const rad = (deg * Math.PI) / 180;
+            return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+        }
+        function arcPath(cx, cy, r, startDeg, endDeg) {
+            const start = polarToXY(cx, cy, r, startDeg);
+            const end = polarToXY(cx, cy, r, endDeg);
+            const largeArc = endDeg - startDeg <= 180 ? '0' : '1';
+            return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+        }
+        function humToDeg(hum) {
+            return ANGLE_START + ((hum - HUM_MIN) / (HUM_MAX - HUM_MIN)) * (ANGLE_END - ANGLE_START);
+        }
+
+        function renderHumidityDial() {
+            dialBgTrack.setAttribute('d', arcPath(CX, CY, RADIUS, ANGLE_START, ANGLE_END));
+            dialComfortArc.setAttribute('d', arcPath(CX, CY, RADIUS, humToDeg(45), humToDeg(60)));
+            const targetPill = document.getElementById('dialTargetPill');
+            const targetLabel = document.getElementById('targetHumLabel');
+            const minusBtn = document.getElementById('dialMinusBtn');
+            const plusBtn = document.getElementById('dialPlusBtn');
+            const canAdjustTarget = (state.sensor_mode === 'external') || (state.dp_5_mode === 'auto');
+
+            if (!state.dp_1_switch && state.sensor_mode !== 'external') {
+                dialProgressArc.setAttribute('d', '');
+                dialThumbKnob.classList.add('hidden');
+                targetPill.className = 'px-2 sm:px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/35 flex items-center justify-center max-w-[92%]';
+                targetLabel.innerHTML = '<span class="text-rose-200 font-bold">Aparat Oprit</span>';
+                return;
+            }
+
+            if (!canAdjustTarget) {
+                dialProgressArc.setAttribute('d', arcPath(CX, CY, RADIUS, ANGLE_START, humToDeg(HUM_MIN)));
+                dialThumbKnob.classList.add('hidden');
+                minusBtn.classList.add('opacity-40');
+                plusBtn.classList.add('opacity-40');
+                targetPill.className = state.dp_5_mode === 'laundry'
+                    ? 'px-2 sm:px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/45 flex items-center justify-center max-w-[92%]'
+                    : 'px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center max-w-[92%]';
+                targetLabel.innerHTML = state.dp_5_mode === 'laundry'
+                    ? '<span class="text-violet-200 font-bold">Uscare Rufe</span>'
+                    : '<span class="text-emerald-200 font-bold">Continuu</span>';
+                return;
+            }
+
+            minusBtn.classList.remove('opacity-40');
+            plusBtn.classList.remove('opacity-40');
+            dialThumbKnob.classList.remove('hidden');
+            const activeDeg = humToDeg(state.dp_2_dehumidify_set_value);
+            dialProgressArc.setAttribute('d', arcPath(CX, CY, RADIUS, ANGLE_START, activeDeg));
+            const knob = polarToXY(CX, CY, RADIUS, activeDeg);
+            dialThumbKnob.setAttribute('transform', `translate(${knob.x - CX}, ${knob.y - CY})`);
+            targetPill.className = state.sensor_mode === 'external'
+                ? 'px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center max-w-[92%]'
+                : 'px-2 sm:px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center max-w-[92%]';
+            targetLabel.innerHTML = state.sensor_mode === 'external'
+                ? `AHT21: <strong class="mono-font font-extrabold text-white">${state.dp_2_dehumidify_set_value}%</strong> <span class="text-[10px] opacity-80">(±${state.ext_hyst_rh}%)</span>`
+                : `Auto: <strong class="mono-font font-extrabold text-white">${state.dp_2_dehumidify_set_value}%</strong>`;
+        }
+
+        function adjustTargetHumidity(delta) {
+            if (checkChildLockBlocked()) return;
+            if (state.sensor_mode !== 'external' && state.dp_5_mode !== 'auto') {
+                showToast('Treci pe modul Auto sau pe Senzor Extern (AHT21) pentru ajustare.');
+                return;
+            }
+            state.dp_2_dehumidify_set_value = Math.min(HUM_MAX, Math.max(HUM_MIN, state.dp_2_dehumidify_set_value + delta));
+            renderHumidityDial();
+            sendControlCmd({ target_humidity: state.dp_2_dehumidify_set_value });
+        }
+
+        let draggingDial = false;
+        function handleDialPointer(clientX, clientY) {
+            const rect = dialSvg.getBoundingClientRect();
+            const x = ((clientX - rect.left) / rect.width) * 280 - CX;
+            const y = ((clientY - rect.top) / rect.height) * 280 - CY;
+            let deg = (Math.atan2(y, x) * 180) / Math.PI;
+            if (deg < 0) deg += 360;
+            if (deg < 90) deg += 360;
+            if (deg < ANGLE_START) deg = ANGLE_START;
+            if (deg > ANGLE_END) deg = ANGLE_END;
+            const snapped = Math.round((HUM_MIN + ((deg - ANGLE_START) / (ANGLE_END - ANGLE_START)) * (HUM_MAX - HUM_MIN)) / 5) * 5;
+            if (snapped !== state.dp_2_dehumidify_set_value) {
+                state.dp_2_dehumidify_set_value = snapped;
+                renderHumidityDial();
+            }
+        }
+
+        dialSvg.addEventListener('pointerdown', (e) => {
+            if (checkChildLockBlocked()) return;
+            if (state.sensor_mode !== 'external' && state.dp_5_mode !== 'auto') {
+                showToast('Treci pe modul Auto sau pe Senzor Extern (AHT21) pentru ajustare.');
+                return;
+            }
+            // Pornim glisarea DOAR daca apasarea este pe butonul glisor (sau la <= 28 unitati de el)
+            const rect = dialSvg.getBoundingClientRect();
+            const px = ((e.clientX - rect.left) / rect.width) * 280;
+            const py = ((e.clientY - rect.top) / rect.height) * 280;
+            const knob = polarToXY(CX, CY, RADIUS, humToDeg(state.dp_2_dehumidify_set_value));
+            const dist = Math.hypot(px - knob.x, py - knob.y);
+            if (!e.target.closest('#dialThumbKnob') && dist > 28) return;
+
+            draggingDial = true;
+            dialSvg.setPointerCapture(e.pointerId);
+            handleDialPointer(e.clientX, e.clientY);
+        });
+        dialSvg.addEventListener('pointermove', (e) => { if (draggingDial) handleDialPointer(e.clientX, e.clientY); });
+        dialSvg.addEventListener('pointerup', () => {
+            if (draggingDial) {
+                draggingDial = false;
+                sendControlCmd({ target_humidity: state.dp_2_dehumidify_set_value });
+            }
+        });
+
+        function copyTuyaJson() {
+            const text = document.getElementById('tuyaJsonInspector').textContent;
+            navigator.clipboard?.writeText(text).catch(() => {});
+            showToast('JSON Tuya DP copiat!');
+        }
+
+        async function pollStatus() {
+            if (draggingDial) return;
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                if (!res.ok || !data.ok) return;
+
+                const evo = data.evoair || {};
+                const dht = data.dht22 || {};
+                state.tuya_ok = !!evo.ok;
+                state.sensor_mode = data.sensor_mode === 'external' ? 'external' : 'internal';
+                state.ext_hyst_rh = data.ext_hyst_rh || 2;
+                state.comp_guard_rem_s = data.comp_guard_rem_s || 0;
+                state.dht_ok = !!dht.ok;
+                state.dht_humidity = Number(dht.humidity || 0);
+                state.dht_temp_c = Number(dht.temp_c || 0);
+
+                state.dp_1_switch = !!evo.power;
+                state.dp_2_dehumidify_set_value = Number(evo.target_humidity || 50);
+                state.dp_16_humidity_current = Number(evo.current_humidity || 0);
+                state.dp_5_mode = tuyaModeToUi[evo.mode] || 'auto';
+                state.dp_4_fan_speed_enum = (state.dp_5_mode === 'laundry' || evo.fan_speed === 'high') ? 'high' : 'low';
+                state.dp_10_uvc_anion = !!evo.anion;
+                state.dp_7_child_lock = !!evo.child_lock;
+                state.dp_12_countdown_set = Number(evo.countdown_hours || 0);
+                const fault = Number(evo.fault || 0);
+                state.fault_tank_full = (fault & 1) !== 0;
+                state.fault_defrost = (fault & 2) !== 0;
+                state.raw_dps = evo.dps || {};
+
+                const lbl = document.getElementById('connLabel');
+                let barColor = '#34d399';
+                if (data.ap_mode && !data.wifi_connected) {
+                    barColor = '#fbbf24';
+                    lbl.textContent = `AP Setup · ${data.esp_ip || '192.168.4.1'}`;
+                    if (!_apAutoSwitched) {
+                        _apAutoSwitched = true;
+                        switchTab('tuya');
+                    }
+                } else if (evo.ok) {
+                    barColor = '#34d399';
+                    lbl.textContent = 'ESP32';
+                } else {
+                    barColor = '#fb7185';
+                    lbl.textContent = evo.error || 'ESP32 · Offline';
+                }
+
+                const barsEl = document.getElementById('wifiSignalSvg');
+                if (barsEl) {
+                    const rssi = Number(data.wifi_rssi || 0);
+                    const lvl = !data.wifi_connected || rssi === 0 ? 0
+                        : (rssi >= -55 ? 5 : rssi >= -65 ? 4 : rssi >= -75 ? 3 : rssi >= -85 ? 2 : 1);
+                    barsEl.setAttribute('title', `Wi-Fi: ${rssi} dBm`);
+                    Array.from(barsEl.querySelectorAll('rect')).forEach((b, idx) => {
+                        b.setAttribute('fill', idx < lvl ? barColor : 'rgba(148,163,184,0.28)');
+                    });
+                }
+
+                if (data.sys) {
+                    const c = document.getElementById('sysCpuVal');
+                    const r = document.getElementById('sysRamVal');
+                    const f = document.getElementById('sysFlashVal');
+                    const t = document.getElementById('sysTempVal');
+                    if (c) c.textContent = `${data.sys.cpu_pct ?? 0}%`;
+                    if (r) r.textContent = `${data.sys.ram_pct ?? 0}%`;
+                    if (f) f.textContent = `${data.sys.flash_pct ?? 0}%`;
+                    if (t) t.textContent = `${Math.round(data.sys.chip_temp_c ?? 0)}°C`;
+                    const ecoTgl = document.getElementById('ecoModeToggle');
+                    const ecoSt = document.getElementById('ecoStatusLine');
+                    if (ecoTgl) ecoTgl.classList.toggle('active', !!data.sys.eco_mode);
+                    if (ecoSt) {
+                        ecoSt.textContent = data.sys.eco_mode
+                            ? `Activ · RSSI ${data.wifi_rssi ?? 0} dBm · TX ${data.sys.tx_dbm ?? 19} dBm`
+                            : `Dezactivat · TX maxim (${data.sys.tx_dbm ?? 19} dBm)`;
+                    }
+                }
+                document.getElementById('tuyaJsonInspector').textContent = JSON.stringify(state.raw_dps, null, 2);
+                syncSensorModeUI();
+                syncModeButtonsUI();
+                syncFanSpeedUI();
+                syncChildLockUI();
+                syncAnionUI();
+                syncTimerUI();
+                syncPowerVisualState();
+            } catch (_) {}
+        }
+
+        async function toggleEcoMode() {
+            const el = document.getElementById('ecoModeToggle');
+            const next = !el.classList.contains('active');
+            el.classList.toggle('active', next);
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ eco_mode: next })
+                });
+                const d = await res.json();
+                showToast(res.ok && d.ok
+                    ? (next ? 'Mod Eco activat: Wi-Fi auto-calibrat!' : 'Mod Eco dezactivat: putere TX maximă')
+                    : (d.error || 'Eroare setare Mod Eco'));
+                setTimeout(pollStatus, 400);
+            } catch (_) {
+                showToast('Eroare comunicare cu ESP32');
+            }
+        }
+
+        async function loadEspSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const d = await res.json();
+                if (!res.ok || !d.ok) return;
+                document.getElementById('cfgTuyaReg').value = d.tuya_region || 'eu';
+                document.getElementById('cfgTuyaCid').value = d.tuya_client_id || '';
+                document.getElementById('cfgTuyaSec').placeholder = d.tuya_sec_set ? 'Salvat (lasă gol dacă nu schimbi)' : 'Client Secret din iot.tuya.com';
+                document.getElementById('cfgTuyaIp').value = d.tuya_ip || '';
+                document.getElementById('cfgTuyaDid').value = d.tuya_dev_id || '';
+                document.getElementById('cfgTuyaVer').value = d.tuya_ver || 'auto';
+                document.getElementById('cfgDhtGpio').value = d.dht_gpio ?? 4;
+                document.getElementById('cfgExtHyst').value = d.ext_hyst_rh ?? 2;
+                document.getElementById('cfgCompGuard').value = d.comp_guard_sec ?? 180;
+                document.getElementById('schedNightToggle').classList.toggle('active', !!d.sched_night_en);
+                if (d.sched_night_start) document.getElementById('schedNightStart').value = d.sched_night_start;
+                if (d.sched_night_end) document.getElementById('schedNightEnd').value = d.sched_night_end;
+                if (d.sched_night_fan) document.getElementById('schedNightFan').value = d.sched_night_fan;
+                document.getElementById('schedDayToggle').classList.toggle('active', !!d.sched_day_en);
+                if (d.sched_day_start) document.getElementById('schedDayStart').value = d.sched_day_start;
+                if (d.sched_day_end) document.getElementById('schedDayEnd').value = d.sched_day_end;
+                if (d.sched_day_rh) document.getElementById('schedDayRh').value = d.sched_day_rh;
+                const box = document.getElementById('discoverStatusBox');
+                if (d.tuya_dev_id && d.tuya_key_set) {
+                    box.classList.remove('hidden');
+                    box.innerHTML = `Configurat automat: <span class="mono-font text-emerald-300">${d.tuya_dev_id}</span> &bull; IP: <span class="mono-font text-white">${d.tuya_ip || 'auto LAN'}</span> (v${d.tuya_ver || 'auto'})`;
+                }
+            } catch (_) {}
+        }
+
+        async function discoverTuyaCloud() {
+            const btn = document.getElementById('btnDiscoverCloud');
+            const box = document.getElementById('discoverStatusBox');
+            const body = {
+                tuya_region: document.getElementById('cfgTuyaReg').value,
+                tuya_client_id: document.getElementById('cfgTuyaCid').value.trim()
+            };
+            const sec = document.getElementById('cfgTuyaSec').value.trim();
+            if (sec) body.tuya_client_secret = sec;
+
+            btn.disabled = true;
+            btn.textContent = 'Caut în Tuya Cloud & LAN...';
+            box.classList.remove('hidden');
+            box.textContent = 'Interoghez Tuya Cloud și scanez rețeaua LAN...';
+            try {
+                const res = await fetch('/api/tuya/discover', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const d = await res.json();
+                if (res.ok && d.ok && d.device) {
+                    const dev = d.device;
+                    document.getElementById('cfgTuyaDid').value = dev.id || '';
+                    document.getElementById('cfgTuyaIp').value = dev.ip || '';
+                    document.getElementById('cfgTuyaVer').value = dev.ver || 'auto';
+                    box.innerHTML = `Conectat: <strong>${dev.name}</strong> &bull; IP: <span class="mono-font text-emerald-300">${dev.ip || 'auto'}</span> (v${dev.ver})`;
+                    showToast(`Găsit: ${dev.name}!`);
+                    setTimeout(pollStatus, 600);
+                } else {
+                    box.textContent = d.error || 'Nu s-a putut detecta automat.';
+                    showToast(d.error || 'Eroare detectare');
+                }
+            } catch (_) {
+                box.textContent = 'Eroare comunicare cu ESP32.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Detectează & Conectează Automat Evoair';
+            }
+        }
+
+        async function saveEspSettings() {
+            const body = {
+                tuya_region: document.getElementById('cfgTuyaReg').value,
+                tuya_client_id: document.getElementById('cfgTuyaCid').value.trim(),
+                tuya_ip: document.getElementById('cfgTuyaIp').value.trim(),
+                tuya_dev_id: document.getElementById('cfgTuyaDid').value.trim(),
+                tuya_ver: document.getElementById('cfgTuyaVer').value,
+                dht_gpio: parseInt(document.getElementById('cfgDhtGpio').value, 10) || 4,
+                ext_hyst_rh: parseInt(document.getElementById('cfgExtHyst').value, 10) || 2,
+                comp_guard_sec: parseInt(document.getElementById('cfgCompGuard').value, 10) || 180
+            };
+            const sec = document.getElementById('cfgTuyaSec').value.trim();
+            if (sec) body.tuya_client_secret = sec;
+            const key = document.getElementById('cfgTuyaKey').value.trim();
+            if (key) body.tuya_local_key = key;
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const d = await res.json();
+                if (res.ok && d.ok) {
+                    showToast(d.reboot_needed ? 'Configurație salvată! ESP32 repornește...' : 'Configurație salvată în NVS!');
+                    if (!d.reboot_needed) setTimeout(pollStatus, 500);
+                } else {
+                    showToast(d.error || 'Eroare salvare configurație');
+                }
+            } catch (_) {
+                showToast('Eroare comunicare cu ESP32');
+            }
+        }
+
+        renderHumidityDial();
+        syncSensorModeUI();
+        syncFanSpeedUI();
+        loadEspSettings();
+        pollStatus();
+        setInterval(pollStatus, 3000);
+    </script>
+</body>
+</html>

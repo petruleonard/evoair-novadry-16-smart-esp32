@@ -604,7 +604,7 @@ static void run_external_sensor_control(uint32_t now_s)
 
     if (!cur_ok || (fault & 0x01)) return; // nu fortam daca e offline sau rezervor plin
 
-    const char *want_mode = (strcmp(g_settings.ext_run_mode, "drying") == 0) ? "drying" : "continuous";
+    const char *want_mode = (strcmp(g_settings.ext_run_mode, "drying") == 0) ? "drying" : "cleaning";
     if (strcmp(cur_mode, want_mode) != 0) {
         cJSON *cmd = cJSON_CreateObject();
         cJSON_AddStringToObject(cmd, "5", want_mode);
@@ -816,8 +816,8 @@ bool tuya_local_apply_cmd(const char *cmd_json, char *err, size_t err_sz)
         settings_changed = true;
     }
     if ((it = cJSON_GetObjectItem(j, "ext_run_mode")) != NULL && cJSON_IsString(it)) {
-        const char *em = (strcmp(it->valuestring, "continuous") == 0) ? "clean" : it->valuestring;
-        if (strcmp(em, "drying") == 0 || strcmp(em, "clean") == 0) {
+        const char *em = (strcmp(it->valuestring, "continuous") == 0 || strcmp(it->valuestring, "clean") == 0) ? "cleaning" : it->valuestring;
+        if (strcmp(em, "drying") == 0 || strcmp(em, "cleaning") == 0) {
             strncpy(g_settings.ext_run_mode, em, sizeof(g_settings.ext_run_mode) - 1);
             settings_changed = true;
         }
@@ -844,18 +844,15 @@ bool tuya_local_apply_cmd(const char *cmd_json, char *err, size_t err_sz)
     }
     if ((it = cJSON_GetObjectItem(j, "mode")) != NULL && cJSON_IsString(it)) {
         const char *m = it->valuestring;
-        if (strcmp(m, "continuous") == 0) m = "clean";
+        if (strcmp(m, "continuous") == 0 || strcmp(m, "clean") == 0) m = "cleaning";
         if (g_settings.ext_sensor_en && strcmp(m, "dehumidify") == 0) {
             cJSON_Delete(dps);
             cJSON_Delete(j);
             snprintf(err, err_sz, "Modul Auto este indisponibil cu senzor extern (doar Continuu sau Uscare Rufe)");
             return false;
         }
-        if (strcmp(m, "dehumidify") == 0 || strcmp(m, "drying") == 0 || strcmp(m, "clean") == 0) {
+        if (strcmp(m, "dehumidify") == 0 || strcmp(m, "drying") == 0 || strcmp(m, "cleaning") == 0) {
             cJSON_AddStringToObject(dps, "5", m);
-            if (strcmp(m, "drying") == 0 && !cJSON_GetObjectItem(j, "fan_speed")) {
-                cJSON_AddStringToObject(dps, "4", "2");
-            }
             if (g_settings.ext_sensor_en) {
                 strncpy(g_settings.ext_run_mode, m, sizeof(g_settings.ext_run_mode) - 1);
                 settings_changed = true;
@@ -892,10 +889,27 @@ bool tuya_local_apply_cmd(const char *cmd_json, char *err, size_t err_sz)
 
     bool ok = true;
     if (cJSON_GetArraySize(dps) > 0) {
+        cJSON *dp1 = cJSON_GetObjectItem(dps, "1");
+        cJSON *dp5 = cJSON_GetObjectItem(dps, "5");
+        if (dp1 && dp5 && cJSON_IsTrue(dp1)) {
+            cJSON *p_only = cJSON_CreateObject();
+            cJSON_AddBoolToObject(p_only, "1", true);
+            char *p_str = cJSON_PrintUnformatted(p_only);
+            cJSON_Delete(p_only);
+            cJSON *p_resp = NULL;
+            char ver[8] = {0};
+            ok = tuya_lan_req(p_str, &p_resp, ver, sizeof(ver), err, err_sz);
+            if (p_resp) cJSON_Delete(p_resp);
+            free(p_str);
+            if (ok) {
+                vTaskDelay(pdMS_TO_TICKS(250));
+                cJSON_DeleteItemFromObject(dps, "1");
+            }
+        }
         char *dps_str = cJSON_PrintUnformatted(dps);
         cJSON *resp = NULL;
         char ver[8] = {0};
-        ok = tuya_lan_req(dps_str, &resp, ver, sizeof(ver), err, err_sz);
+        if (ok) ok = tuya_lan_req(dps_str, &resp, ver, sizeof(ver), err, err_sz);
         if (ok) {
             xSemaphoreTake(s_mutex, portMAX_DELAY);
             s_state.tuya_ok = true;
@@ -1161,4 +1175,59 @@ bool tuya_local_cloud_discover(const char *region_in, const char *cid_in, const 
     }
     ESP_LOGI(TAG, "Auto-detectat Evoair: %s | ID=%s | IP=%s | v=%s", found_name, found_id, g_settings.tuya_ip, g_settings.tuya_ver);
     return true;
+}
+
+bool tuya_local_get_spec(char *out_json, size_t out_sz)
+{
+    if (!out_json || out_sz == 0) return false;
+    const char *reg = g_settings.tuya_region[0] ? g_settings.tuya_region : "eu";
+    const char *cid = g_settings.tuya_client_id;
+    const char *sec = g_settings.tuya_client_secret;
+    const char *did = g_settings.tuya_dev_id;
+    if (!cid[0] || !sec[0] || !did[0]) {
+        snprintf(out_json, out_sz, "{\"ok\":false,\"error\":\"Missing Tuya Cloud creds/device_id\"}");
+        return false;
+    }
+
+    long long now_ms = (long long)time(NULL) * 1000LL;
+    const char *base = tuya_cloud_base(reg);
+    char empty_hash[65];
+    calc_sha256_hex((const uint8_t *)"", 0, empty_hash);
+
+    const char *tok_path = "/v1.0/token?grant_type=1";
+    char t_str[24], sign_str[384], sig_hex[65], url[256];
+    uint8_t sig[32];
+    snprintf(t_str, sizeof(t_str), "%lld", now_ms);
+    snprintf(sign_str, sizeof(sign_str), "%s%sGET\n%s\n\n%s", cid, t_str, empty_hash, tok_path);
+    hmac_sha256_raw((const uint8_t *)sec, strlen(sec), (const uint8_t *)sign_str, strlen(sign_str), sig);
+    bytes_to_hex(sig, 32, sig_hex, true);
+    snprintf(url, sizeof(url), "%s%s", base, tok_path);
+
+    char *resp = malloc(8192);
+    if (!resp) return false;
+    int code = tuya_cloud_http_get(url, cid, sig_hex, t_str, NULL, resp, 4096);
+    cJSON *tj = cJSON_Parse(resp);
+    const char *tok_val = (code == 200 && tj) ? jstr(cJSON_GetObjectItem(tj, "result"), "access_token", "") : "";
+    char token[96] = {0};
+    strncpy(token, tok_val, sizeof(token) - 1);
+    if (tj) cJSON_Delete(tj);
+    if (!token[0]) {
+        snprintf(out_json, out_sz, "{\"ok\":false,\"error\":\"Token failed\"}");
+        free(resp);
+        return false;
+    }
+
+    char spec_path[128];
+    snprintf(spec_path, sizeof(spec_path), "/v1.0/iot-03/devices/%s/specification", did);
+    now_ms = (long long)time(NULL) * 1000LL;
+    snprintf(t_str, sizeof(t_str), "%lld", now_ms);
+    snprintf(sign_str, sizeof(sign_str), "%s%s%sGET\n%s\n\n%s", cid, token, t_str, empty_hash, spec_path);
+    hmac_sha256_raw((const uint8_t *)sec, strlen(sec), (const uint8_t *)sign_str, strlen(sign_str), sig);
+    bytes_to_hex(sig, 32, sig_hex, true);
+    snprintf(url, sizeof(url), "%s%s", base, spec_path);
+
+    code = tuya_cloud_http_get(url, cid, sig_hex, t_str, token, resp, 8192);
+    snprintf(out_json, out_sz, "%s", resp);
+    free(resp);
+    return (code == 200);
 }

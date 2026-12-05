@@ -1,4 +1,5 @@
 #include "dht22.h"
+#include "aht21.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -25,6 +26,7 @@ static int dht_wait_level(gpio_num_t pin, int level, int timeout_us)
 
 void dht22_init(int gpio_num)
 {
+    aht21_init();
     if (gpio_num < 0 || gpio_num > 39) return;
     gpio_config_t io = {
         .pin_bit_mask = (1ULL << gpio_num),
@@ -132,16 +134,29 @@ static bool dht22_read_once(int gpio_num, int start_low_us, float *out_hum, floa
 
 bool dht22_read(int gpio_num, dht22_reading_t *out)
 {
-    if (gpio_num < 0 || gpio_num > 39) return false;
     float h = 0.0f, t = 0.0f;
     const char *err_stage = "";
-    int start_us = (s_cached.err_count % 2 == 1) ? 18000 : 2000;
-    bool ok = dht22_read_once(gpio_num, start_us, &h, &t, &err_stage);
+    bool ok = false;
+    bool used_aht21 = false;
+    if (aht21_is_present() || aht21_init()) {
+        used_aht21 = true;
+        ok = aht21_read(&t, &h);
+        if (!ok) err_stage = "aht21_read";
+    } else {
+        if (gpio_num < 0 || gpio_num > 39) return false;
+        int start_us = (s_cached.err_count % 2 == 1) ? 18000 : 2000;
+        ok = dht22_read_once(gpio_num, start_us, &h, &t, &err_stage);
+    }
 
     uint32_t now_s = (uint32_t)(esp_timer_get_time() / 1000000ULL);
     if (ok) {
         if (!s_cached.ok) {
-            ESP_LOGI(TAG, "DHT22 conectat pe GPIO %d: %.1f%% RH, %.1f C", gpio_num, h, t);
+            if (used_aht21) {
+                ESP_LOGI(TAG, "AHT21 conectat pe I2C (SDA=%d, SCL=%d): %.1f%% RH, %.1f C",
+                         AHT21_I2C_SDA_GPIO, AHT21_I2C_SCL_GPIO, h, t);
+            } else {
+                ESP_LOGI(TAG, "DHT22 conectat pe GPIO %d: %.1f%% RH, %.1f C", gpio_num, h, t);
+            }
         }
         s_cached.ok = true;
         s_cached.humidity = h;
@@ -154,8 +169,8 @@ bool dht22_read(int gpio_num, dht22_reading_t *out)
             s_cached.ok = false;
         }
         if (s_cached.err_count <= 2 || (s_cached.err_count % 5) == 0) {
-            ESP_LOGW(TAG, "Citire DHT22 esuata pe GPIO %d [start=%dus] (%s, err=%lu)",
-                     gpio_num, start_us, err_stage, (unsigned long)s_cached.err_count);
+            ESP_LOGW(TAG, "Citire %s esuata (%s, err=%lu)",
+                     used_aht21 ? "AHT21" : "DHT22", err_stage, (unsigned long)s_cached.err_count);
         }
     }
     if (out) *out = s_cached;

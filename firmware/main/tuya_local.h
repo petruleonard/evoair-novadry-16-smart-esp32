@@ -34,6 +34,7 @@ bool tuya_local_apply_cmd(const char *cmd_json, char *err, size_t err_sz);
 int tuya_local_scan_lan(char *out_json, size_t out_sz, int timeout_ms);
 bool tuya_local_cloud_discover(const char *region, const char *cid, const char *sec,
                                char *out_json, size_t out_sz, char *err, size_t err_sz);
+bool tuya_local_get_spec(char *out_json, size_t out_sz);
 
 #ifdef __cplusplus
 }

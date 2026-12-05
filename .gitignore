@@ -1,6 +1,11 @@
 # Build artifacts & IDE
 firmware/build/
 firmware/managed_components/
+EvoairSmartAndroid/.gradle/
+EvoairSmartAndroid/build/
+EvoairSmartAndroid/app/build/
+EvoairSmartAndroid/local.properties
+EvoairSmartAndroid/.idea/
 .vscode/
 *.log
 

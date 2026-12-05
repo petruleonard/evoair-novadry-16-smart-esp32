@@ -508,6 +508,21 @@ static esp_err_t handle_captive_404(httpd_req_t *req, httpd_err_code_t err)
     return ESP_FAIL;
 }
 
+static esp_err_t handle_tuya_spec_get(httpd_req_t *req)
+{
+    char *buf = malloc(8192);
+    if (!buf) {
+        httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "OOM");
+        return ESP_OK;
+    }
+    tuya_local_get_spec(buf, 8192);
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    httpd_resp_send(req, buf, HTTPD_RESP_USE_STRLEN);
+    free(buf);
+    return ESP_OK;
+}
+
 void web_server_start(void)
 {
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
@@ -534,6 +549,7 @@ void web_server_start(void)
         { .uri = "/api/scan",           .method = HTTP_GET,  .handler = handle_scan_get },
         { .uri = "/api/wifi_scan",      .method = HTTP_GET,  .handler = handle_wifi_scan_get },
         { .uri = "/api/tuya/discover",  .method = HTTP_POST, .handler = handle_tuya_discover_post },
+        { .uri = "/api/tuya/spec",      .method = HTTP_GET,  .handler = handle_tuya_spec_get },
     };
     for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); i++) {
         httpd_register_uri_handler(srv, &uris[i]);

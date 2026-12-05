@@ -19,7 +19,7 @@
 
 #define DEFAULT_DHT22_GPIO 4
 #define DEFAULT_EXT_SENSOR_EN false
-#define DEFAULT_EXT_RUN_MODE "continuous"
+#define DEFAULT_EXT_RUN_MODE "cleaning"
 #define DEFAULT_EXT_TARGET_RH 50
 #define DEFAULT_EXT_HYST_RH 2
 #define DEFAULT_COMP_GUARD_SEC 180

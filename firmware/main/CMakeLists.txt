@@ -4,6 +4,7 @@ idf_component_register(
         "app_settings.c"
         "wifi_manager.c"
         "dht22.c"
+        "aht21.c"
         "tuya_local.c"
         "web_server.c"
     INCLUDE_DIRS
@@ -22,6 +23,7 @@ idf_component_register(
         lwip
         driver
         esp_driver_gpio
+        esp_driver_i2c
         esp_timer
         mdns
         cjson

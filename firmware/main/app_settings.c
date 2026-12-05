@@ -85,8 +85,8 @@ void app_settings_init(void)
     if (nvs_get_i32(h, "eco_en", &v) == ESP_OK) g_settings.eco_mode = (v != 0);
     nvs_close(h);
 
-    if (strcmp(g_settings.ext_run_mode, "clean") != 0 && strcmp(g_settings.ext_run_mode, "drying") != 0) {
-        strcpy(g_settings.ext_run_mode, "clean");
+    if (strcmp(g_settings.ext_run_mode, "cleaning") != 0 && strcmp(g_settings.ext_run_mode, "drying") != 0) {
+        strcpy(g_settings.ext_run_mode, "cleaning");
     }
     if (!g_settings.tuya_ver[0]) strcpy(g_settings.tuya_ver, "auto");
 }
