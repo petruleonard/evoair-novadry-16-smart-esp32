@@ -2,6 +2,7 @@
 #include "app_config.h"
 
 #include <string.h>
+#include <math.h>
 #include "nvs_flash.h"
 #include "nvs.h"
 #include "esp_log.h"
@@ -29,7 +30,7 @@ static void set_defaults(void)
     strncpy(g_settings.ext_run_mode, DEFAULT_EXT_RUN_MODE, sizeof(g_settings.ext_run_mode) - 1);
     g_settings.ext_target_rh = DEFAULT_EXT_TARGET_RH;
     g_settings.ext_hyst_rh = DEFAULT_EXT_HYST_RH;
-    g_settings.ext_rh_offset = 0;
+    g_settings.ext_rh_offset = 0.0f;
     g_settings.comp_guard_sec = DEFAULT_COMP_GUARD_SEC;
     g_settings.sched_night_en = false;
     strcpy(g_settings.sched_night_start, "22:30");
@@ -74,7 +75,11 @@ void app_settings_init(void)
     if (nvs_get_i32(h, "e_en", &v) == ESP_OK) g_settings.ext_sensor_en = (v != 0);
     if (nvs_get_i32(h, "e_tgt", &v) == ESP_OK && v >= 30 && v <= 80) g_settings.ext_target_rh = v;
     if (nvs_get_i32(h, "e_hyst", &v) == ESP_OK && v >= 1 && v <= 5) g_settings.ext_hyst_rh = v;
-    if (nvs_get_i32(h, "e_off", &v) == ESP_OK && v >= -25 && v <= 25) g_settings.ext_rh_offset = v;
+    if (nvs_get_i32(h, "e_off_x10", &v) == ESP_OK && v >= -250 && v <= 250) {
+        g_settings.ext_rh_offset = (float)v / 10.0f;
+    } else if (nvs_get_i32(h, "e_off", &v) == ESP_OK && v >= -25 && v <= 25) {
+        g_settings.ext_rh_offset = (float)v;
+    }
     if (nvs_get_i32(h, "c_grd", &v) == ESP_OK && v >= 30 && v <= 600) g_settings.comp_guard_sec = v;
     if (nvs_get_i32(h, "s_ngt", &v) == ESP_OK) g_settings.sched_night_en = (v != 0);
     nvs_get_str_safe(h, "s_ngt_s", g_settings.sched_night_start, sizeof(g_settings.sched_night_start));
@@ -115,7 +120,7 @@ void app_settings_save(void)
     nvs_set_i32(h, "e_en", g_settings.ext_sensor_en ? 1 : 0);
     nvs_set_i32(h, "e_tgt", g_settings.ext_target_rh);
     nvs_set_i32(h, "e_hyst", g_settings.ext_hyst_rh);
-    nvs_set_i32(h, "e_off", g_settings.ext_rh_offset);
+    nvs_set_i32(h, "e_off_x10", (int32_t)roundf(g_settings.ext_rh_offset * 10.0f));
     nvs_set_i32(h, "c_grd", g_settings.comp_guard_sec);
     nvs_set_i32(h, "s_ngt", g_settings.sched_night_en ? 1 : 0);
     nvs_set_str(h, "s_ngt_s", g_settings.sched_night_start);

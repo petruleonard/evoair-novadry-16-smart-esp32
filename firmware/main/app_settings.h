@@ -24,7 +24,7 @@ typedef struct {
     char ext_run_mode[16];   // "continuous" or "drying"
     int32_t ext_target_rh;   // 30..80
     int32_t ext_hyst_rh;     // 1..5
-    int32_t ext_rh_offset;   // -25..25
+    float ext_rh_offset;     // -25.0..25.0 (pas 0.1%)
     int32_t comp_guard_sec;  // 60..600
 
     bool sched_night_en;

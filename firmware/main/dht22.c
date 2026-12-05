@@ -135,7 +135,7 @@ static bool dht22_read_once(int gpio_num, int start_low_us, float *out_hum, floa
 
 static float apply_rh_offset(float raw_hum)
 {
-    float v = raw_hum + (float)g_settings.ext_rh_offset;
+    float v = raw_hum + g_settings.ext_rh_offset;
     if (v < 0.0f) v = 0.0f;
     if (v > 100.0f) v = 100.0f;
     return v;
