@@ -245,6 +245,7 @@ static esp_err_t handle_status_get(httpd_req_t *req)
     cJSON_AddStringToObject(root, "ext_run_mode", g_settings.ext_run_mode);
     cJSON_AddNumberToObject(root, "ext_target_rh", g_settings.ext_target_rh);
     cJSON_AddNumberToObject(root, "ext_hyst_rh", g_settings.ext_hyst_rh);
+    cJSON_AddNumberToObject(root, "ext_rh_offset", g_settings.ext_rh_offset);
     cJSON_AddNumberToObject(root, "comp_guard_sec", g_settings.comp_guard_sec);
     cJSON_AddNumberToObject(root, "comp_guard_rem_s", st.comp_guard_rem_s);
 
@@ -325,6 +326,7 @@ static esp_err_t handle_settings_get(httpd_req_t *req)
     cJSON_AddStringToObject(root, "tuya_ver", g_settings.tuya_ver);
     cJSON_AddNumberToObject(root, "dht_gpio", g_settings.dht_gpio);
     cJSON_AddNumberToObject(root, "ext_hyst_rh", g_settings.ext_hyst_rh);
+    cJSON_AddNumberToObject(root, "ext_rh_offset", g_settings.ext_rh_offset);
     cJSON_AddNumberToObject(root, "comp_guard_sec", g_settings.comp_guard_sec);
     cJSON_AddBoolToObject(root, "sched_night_en", g_settings.sched_night_en);
     cJSON_AddStringToObject(root, "sched_night_start", g_settings.sched_night_start);
@@ -395,6 +397,10 @@ static esp_err_t handle_settings_post(httpd_req_t *req)
     if ((it = cJSON_GetObjectItem(j, "ext_hyst_rh")) != NULL && cJSON_IsNumber(it)) {
         int h = it->valueint;
         if (h >= 1 && h <= 5) g_settings.ext_hyst_rh = h;
+    }
+    if ((it = cJSON_GetObjectItem(j, "ext_rh_offset")) != NULL && cJSON_IsNumber(it)) {
+        int o = it->valueint;
+        if (o >= -25 && o <= 25) g_settings.ext_rh_offset = o;
     }
     if ((it = cJSON_GetObjectItem(j, "comp_guard_sec")) != NULL && cJSON_IsNumber(it)) {
         int c = it->valueint;

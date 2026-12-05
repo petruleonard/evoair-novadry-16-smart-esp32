@@ -1,5 +1,6 @@
 #include "dht22.h"
 #include "aht21.h"
+#include "app_settings.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -132,6 +133,14 @@ static bool dht22_read_once(int gpio_num, int start_low_us, float *out_hum, floa
     return true;
 }
 
+static float apply_rh_offset(float raw_hum)
+{
+    float v = raw_hum + (float)g_settings.ext_rh_offset;
+    if (v < 0.0f) v = 0.0f;
+    if (v > 100.0f) v = 100.0f;
+    return v;
+}
+
 bool dht22_read(int gpio_num, dht22_reading_t *out)
 {
     float h = 0.0f, t = 0.0f;
@@ -173,11 +182,17 @@ bool dht22_read(int gpio_num, dht22_reading_t *out)
                      used_aht21 ? "AHT21" : "DHT22", err_stage, (unsigned long)s_cached.err_count);
         }
     }
-    if (out) *out = s_cached;
+    if (out) {
+        *out = s_cached;
+        out->humidity = apply_rh_offset(s_cached.humidity);
+    }
     return ok;
 }
 
 void dht22_get_cached(dht22_reading_t *out)
 {
-    if (out) *out = s_cached;
+    if (out) {
+        *out = s_cached;
+        out->humidity = apply_rh_offset(s_cached.humidity);
+    }
 }

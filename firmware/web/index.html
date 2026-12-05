@@ -1,256 +1,1140 @@
 <!DOCTYPE html>
 <html lang="ro">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#040812">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Evoair Novadry 16 Smart — ESP32-S3 Tuya Local UI</title>
     <style>
         /* Offline Self-Contained Utility CSS (zero CDN dependency for Captive Portal & LAN) */
-        *, *::before, *::after { box-sizing: border-box; }
-        button, input, select { font-family: inherit; color: inherit; }
-        button { background: transparent; border: 0; }
-        .hidden { display: none !important; }
-        .block { display: block; }
-        .flex { display: flex; }
-        .grid { display: grid; }
-        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .flex-col { flex-direction: column; }
-        .flex-wrap { flex-wrap: wrap; }
-        .flex-1 { flex: 1 1 0%; }
-        .shrink-0 { flex-shrink: 0; }
-        .items-center { align-items: center; }
-        .items-start { align-items: flex-start; }
-        .justify-between { justify-content: space-between; }
-        .justify-center { justify-content: center; }
-        .relative { position: relative; }
-        .fixed { position: fixed; }
-        .sticky { position: sticky; }
-        .top-0 { top: 0; }
-        .top-16 { top: 4rem; }
-        .-top-10 { top: -2.5rem; }
-        .-left-10 { left: -2.5rem; }
-        .-right-12 { right: -3rem; }
-        .bottom-12 { bottom: 3rem; }
-        .left-1\/2 { left: 50%; }
-        .-translate-x-1\/2 { transform: translateX(-50%); }
-        .z-10 { z-index: 10; }
-        .z-30 { z-index: 30; }
-        .z-50 { z-index: 50; }
-        .overflow-hidden { overflow: hidden; }
-        .overflow-x-auto { overflow-x: auto; }
-        .min-w-0 { min-width: 0; }
-        .w-full { width: 100%; }
-        .w-\[90\%\] { width: 90%; }
-        .max-w-\[380px\] { max-width: 380px; }
-        .max-w-\[92\%\] { max-width: 92%; }
-        .max-w-full { max-width: 100%; }
-        .max-w-3xl { max-width: 48rem; }
-        .h-full { height: 100%; }
-        .w-2 { width: 0.5rem; } .h-2 { height: 0.5rem; }
-        .w-2\.5 { width: 0.625rem; } .h-2\.5 { height: 0.625rem; }
-        .w-3 { width: 0.75rem; } .h-3 { height: 0.75rem; }
-        .w-3\.5 { width: 0.875rem; } .h-3\.5 { height: 0.875rem; }
-        .w-4 { width: 1rem; } .h-4 { height: 1rem; }
-        .w-5 { width: 1.25rem; } .h-5 { height: 1.25rem; }
-        .w-8 { width: 2rem; } .h-8 { height: 2rem; }
-        .w-9 { width: 2.25rem; } .h-9 { height: 2.25rem; }
-        .w-11 { width: 2.75rem; } .h-11 { height: 2.75rem; }
-        .w-72 { width: 18rem; } .h-72 { height: 18rem; }
-        .w-80 { width: 20rem; } .h-80 { height: 20rem; }
-        .\!min-h-\[32px\] { min-height: 32px !important; }
-        .\!min-h-\[34px\] { min-height: 34px !important; }
-        .\!min-h-\[38px\] { min-height: 38px !important; }
-        .\!min-h-\[40px\] { min-height: 40px !important; }
-        .\!min-h-\[42px\] { min-height: 42px !important; }
-        .\!min-h-\[48px\] { min-height: 48px !important; }
-        .gap-0\.5 { gap: 0.125rem; }
-        .gap-1 { gap: 0.25rem; }
-        .gap-1\.5 { gap: 0.375rem; }
-        .gap-2 { gap: 0.5rem; }
-        .gap-2\.5 { gap: 0.625rem; }
-        .gap-3 { gap: 0.75rem; }
-        .p-1\.5 { padding: 0.375rem; }
-        .p-2\.5 { padding: 0.625rem; }
-        .p-3 { padding: 0.75rem; }
-        .p-3\.5 { padding: 0.875rem; }
-        .p-4 { padding: 1rem; }
-        .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
-        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
-        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
-        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
-        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-        .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
-        .px-4 { padding-left: 1rem; padding-right: 1rem; }
-        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
-        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
-        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
-        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
-        .pt-1 { padding-top: 0.25rem; }
-        .pt-2\.5 { padding-top: 0.625rem; }
-        .pt-3 { padding-top: 0.75rem; }
-        .pb-4 { padding-bottom: 1rem; }
-        .mx-3 { margin-left: 0.75rem; margin-right: 0.75rem; }
-        .mx-auto { margin-left: auto; margin-right: auto; }
-        .my-0\.5 { margin-top: 0.125rem; margin-bottom: 0.125rem; }
-        .my-3 { margin-top: 0.75rem; margin-bottom: 0.75rem; }
-        .mt-0\.5 { margin-top: 0.125rem; }
-        .mt-1\.5 { margin-top: 0.375rem; }
-        .mt-2\.5 { margin-top: 0.625rem; }
-        .mb-1 { margin-bottom: 0.25rem; }
-        .mb-1\.5 { margin-bottom: 0.375rem; }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .mb-3 { margin-bottom: 0.75rem; }
-        .ml-0\.5 { margin-left: 0.125rem; }
-        .rounded-md { border-radius: 0.375rem; }
-        .rounded-lg { border-radius: 0.5rem; }
-        .rounded-xl { border-radius: 0.75rem; }
-        .rounded-2xl { border-radius: 1rem; }
-        .rounded-3xl { border-radius: 1.5rem; }
-        .rounded-full { border-radius: 9999px; }
-        .border { border: 1px solid rgba(255,255,255,0.12); }
-        .border-t { border-top: 1px solid rgba(255,255,255,0.12); }
-        .border-b { border-bottom: 1px solid rgba(255,255,255,0.12); }
-        .border-transparent { border-color: transparent; }
-        .border-white\/10 { border-color: rgba(255,255,255,0.1); }
-        .border-cyan-300\/35 { border-color: rgba(103,232,249,0.35); }
-        .border-cyan-400\/25 { border-color: rgba(34,211,238,0.25); }
-        .border-cyan-400\/30 { border-color: rgba(34,211,238,0.3); }
-        .border-cyan-400\/35 { border-color: rgba(34,211,238,0.35); }
-        .border-cyan-400\/40 { border-color: rgba(34,211,238,0.4); }
-        .border-cyan-400\/45 { border-color: rgba(34,211,238,0.45); }
-        .border-cyan-400\/50 { border-color: rgba(34,211,238,0.5); }
-        .border-emerald-400\/30 { border-color: rgba(52,211,153,0.3); }
-        .border-emerald-400\/35 { border-color: rgba(52,211,153,0.35); }
-        .border-emerald-400\/40 { border-color: rgba(52,211,153,0.4); }
-        .border-emerald-400\/45 { border-color: rgba(52,211,153,0.45); }
-        .border-amber-400\/25 { border-color: rgba(251,191,36,0.25); }
-        .border-amber-400\/35 { border-color: rgba(251,191,36,0.35); }
-        .border-amber-400\/45 { border-color: rgba(251,191,36,0.45); }
-        .border-rose-300\/40 { border-color: rgba(253,164,175,0.4); }
-        .border-rose-400\/60 { border-color: rgba(251,113,133,0.6); }
-        .border-rose-400\/65 { border-color: rgba(251,113,133,0.65); }
-        .border-sky-400\/30 { border-color: rgba(56,189,248,0.3); }
-        .border-sky-400\/40 { border-color: rgba(56,189,248,0.4); }
-        .border-sky-400\/55 { border-color: rgba(56,189,248,0.55); }
-        .border-violet-400\/25 { border-color: rgba(167,139,250,0.25); }
-        .border-violet-400\/35 { border-color: rgba(167,139,250,0.35); }
-        .border-violet-400\/40 { border-color: rgba(167,139,250,0.4); }
-        .border-violet-400\/45 { border-color: rgba(167,139,250,0.45); }
-        .bg-white\/5 { background-color: rgba(255,255,255,0.05); }
-        .bg-slate-800 { background-color: #1e293b; }
-        .bg-slate-900 { background-color: #0f172a; }
-        .bg-slate-900\/85 { background-color: rgba(15,23,42,0.85); }
-        .bg-slate-900\/90 { background-color: rgba(15,23,42,0.9); }
-        .bg-slate-950\/60 { background-color: rgba(2,6,23,0.6); }
-        .bg-slate-950\/65 { background-color: rgba(2,6,23,0.65); }
-        .bg-slate-950\/75 { background-color: rgba(2,6,23,0.75); }
-        .bg-slate-950\/80 { background-color: rgba(2,6,23,0.8); }
-        .bg-slate-950\/85 { background-color: rgba(2,6,23,0.85); }
-        .bg-slate-950\/95 { background-color: rgba(2,6,23,0.95); }
-        .bg-cyan-500\/15 { background-color: rgba(6,182,212,0.15); }
-        .bg-cyan-500\/20 { background-color: rgba(6,182,212,0.2); }
-        .bg-cyan-500\/25 { background-color: rgba(6,182,212,0.25); }
-        .bg-emerald-400 { background-color: #34d399; }
-        .bg-emerald-500\/15 { background-color: rgba(16,185,129,0.15); }
-        .bg-emerald-500\/20 { background-color: rgba(16,185,129,0.2); }
-        .bg-emerald-500\/25 { background-color: rgba(16,185,129,0.25); }
-        .bg-amber-400 { background-color: #fbbf24; }
-        .bg-amber-500\/15 { background-color: rgba(245,158,11,0.15); }
-        .bg-amber-500\/20 { background-color: rgba(245,158,11,0.2); }
-        .bg-rose-400 { background-color: #fb7185; }
-        .bg-rose-500\/15 { background-color: rgba(244,63,94,0.15); }
-        .bg-rose-500\/20 { background-color: rgba(244,63,94,0.2); }
-        .bg-rose-500\/35 { background-color: rgba(244,63,94,0.35); }
-        .bg-sky-500\/15 { background-color: rgba(14,165,233,0.15); }
-        .bg-sky-500\/20 { background-color: rgba(14,165,233,0.2); }
-        .bg-violet-500\/20 { background-color: rgba(139,92,246,0.2); }
-        .bg-gradient-to-br { background-image: linear-gradient(to bottom right, rgba(34,211,238,0.25), rgba(14,165,233,0.2)); }
-        .bg-gradient-to-r { background-image: linear-gradient(to right, #22d3ee, #34d399); }
-        .text-white { color: #ffffff; }
-        .text-slate-200 { color: #e2e8f0; }
-        .text-slate-300 { color: #cbd5e1; }
-        .text-slate-400 { color: #94a3b8; }
-        .text-cyan-100 { color: #cffafe; }
-        .text-cyan-200 { color: #a5f3fc; }
-        .text-cyan-300 { color: #67e8f9; }
-        .text-cyan-400 { color: #22d3ee; }
-        .text-emerald-200 { color: #a7f3d0; }
-        .text-emerald-300 { color: #6ee7b7; }
-        .text-emerald-300\/90 { color: rgba(110,231,183,0.9); }
-        .text-amber-300 { color: #fcd34d; }
-        .text-amber-300\/95 { color: rgba(252,211,77,0.95); }
-        .text-rose-200 { color: #fecdd3; }
-        .text-rose-300 { color: #fda4af; }
-        .text-rose-300\/90 { color: rgba(253,164,175,0.9); }
-        .text-rose-400 { color: #fb7185; }
-        .text-sky-300 { color: #7dd3fc; }
-        .text-violet-200 { color: #ddd6fe; }
-        .text-violet-300 { color: #c4b5fd; }
-        .text-\[9\.5px\] { font-size: 9.5px; }
-        .text-\[10px\] { font-size: 10px; }
-        .text-\[10\.5px\] { font-size: 10.5px; }
-        .text-\[11px\] { font-size: 11px; }
-        .text-\[11\.5px\] { font-size: 11.5px; }
-        .text-\[13\.5px\] { font-size: 13.5px; }
-        .text-xs { font-size: 0.75rem; line-height: 1rem; }
-        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-        .text-base { font-size: 1rem; line-height: 1.5rem; }
-        .font-medium { font-weight: 500; }
-        .font-semibold { font-weight: 600; }
-        .font-bold { font-weight: 700; }
-        .font-extrabold { font-weight: 800; }
-        .uppercase { text-transform: uppercase; }
-        .tracking-tight { letter-spacing: -0.025em; }
-        .tracking-wider { letter-spacing: 0.05em; }
-        .leading-tight { line-height: 1.25; }
-        .leading-snug { line-height: 1.375; }
-        .leading-relaxed { line-height: 1.625; }
-        .text-center { text-align: center; }
-        .text-left { text-align: left; }
-        .text-right { text-align: right; }
-        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .whitespace-nowrap { white-space: nowrap; }
-        .break-words { overflow-wrap: break-word; }
-        .cursor-pointer { cursor: pointer; }
-        .cursor-not-allowed { cursor: not-allowed; }
-        .opacity-40 { opacity: 0.4; }
-        .opacity-55 { opacity: 0.55; }
-        .opacity-80 { opacity: 0.8; }
-        .backdrop-blur-xl { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-        .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
-        .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
-        .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
-        .shadow-inner { box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
-        .shadow-\[0_0_8px_\#fbbf24\] { box-shadow: 0 0 8px #fbbf24; }
-        .shadow-\[0_0_8px_\#10b981\] { box-shadow: 0 0 8px #10b981; }
-        .shadow-\[0_0_10px_\#10b981\] { box-shadow: 0 0 10px #10b981; }
-        .shadow-\[0_0_24px_rgba\(244\,63\,94\,0\.35\)\] { box-shadow: 0 0 24px rgba(244,63,94,0.35); }
-        .transition, .transition-all, .transition-opacity { transition: all 0.2s ease; }
-        .select-all { user-select: all; }
-        .focus\:outline-none:focus { outline: none; }
-        .focus\:border-cyan-400:focus { border-color: #22d3ee; }
-        @media (min-width: 600px) { .min-\[600px\]\:flex { display: flex !important; } }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            background: transparent;
+            border: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .block {
+            display: block;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .grid {
+            display: grid;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .grid-cols-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+
+        .flex-1 {
+            flex: 1 1 0%;
+        }
+
+        .shrink-0 {
+            flex-shrink: 0;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .items-start {
+            align-items: flex-start;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .justify-center {
+            justify-content: center;
+        }
+
+        .relative {
+            position: relative;
+        }
+
+        .fixed {
+            position: fixed;
+        }
+
+        .sticky {
+            position: sticky;
+        }
+
+        .top-0 {
+            top: 0;
+        }
+
+        .top-16 {
+            top: 4rem;
+        }
+
+        .-top-10 {
+            top: -2.5rem;
+        }
+
+        .-left-10 {
+            left: -2.5rem;
+        }
+
+        .-right-12 {
+            right: -3rem;
+        }
+
+        .bottom-12 {
+            bottom: 3rem;
+        }
+
+        .left-1\/2 {
+            left: 50%;
+        }
+
+        .-translate-x-1\/2 {
+            transform: translateX(-50%);
+        }
+
+        .z-10 {
+            z-index: 10;
+        }
+
+        .z-30 {
+            z-index: 30;
+        }
+
+        .z-50 {
+            z-index: 50;
+        }
+
+        .overflow-hidden {
+            overflow: hidden;
+        }
+
+        .overflow-x-auto {
+            overflow-x: auto;
+        }
+
+        .min-w-0 {
+            min-width: 0;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .w-\[90\%\] {
+            width: 90%;
+        }
+
+        .max-w-\[380px\] {
+            max-width: 380px;
+        }
+
+        .max-w-\[92\%\] {
+            max-width: 92%;
+        }
+
+        .max-w-full {
+            max-width: 100%;
+        }
+
+        .max-w-3xl {
+            max-width: 48rem;
+        }
+
+        .h-full {
+            height: 100%;
+        }
+
+        .w-2 {
+            width: 0.5rem;
+        }
+
+        .h-2 {
+            height: 0.5rem;
+        }
+
+        .w-2\.5 {
+            width: 0.625rem;
+        }
+
+        .h-2\.5 {
+            height: 0.625rem;
+        }
+
+        .w-3 {
+            width: 0.75rem;
+        }
+
+        .h-3 {
+            height: 0.75rem;
+        }
+
+        .w-3\.5 {
+            width: 0.875rem;
+        }
+
+        .h-3\.5 {
+            height: 0.875rem;
+        }
+
+        .w-4 {
+            width: 1rem;
+        }
+
+        .h-4 {
+            height: 1rem;
+        }
+
+        .w-5 {
+            width: 1.25rem;
+        }
+
+        .h-5 {
+            height: 1.25rem;
+        }
+
+        .w-8 {
+            width: 2rem;
+        }
+
+        .h-8 {
+            height: 2rem;
+        }
+
+        .w-9 {
+            width: 2.25rem;
+        }
+
+        .h-9 {
+            height: 2.25rem;
+        }
+
+        .w-11 {
+            width: 2.75rem;
+        }
+
+        .h-11 {
+            height: 2.75rem;
+        }
+
+        .w-72 {
+            width: 18rem;
+        }
+
+        .h-72 {
+            height: 18rem;
+        }
+
+        .w-80 {
+            width: 20rem;
+        }
+
+        .h-80 {
+            height: 20rem;
+        }
+
+        .\!min-h-\[32px\] {
+            min-height: 32px !important;
+        }
+
+        .\!min-h-\[34px\] {
+            min-height: 34px !important;
+        }
+
+        .\!min-h-\[38px\] {
+            min-height: 38px !important;
+        }
+
+        .\!min-h-\[40px\] {
+            min-height: 40px !important;
+        }
+
+        .\!min-h-\[42px\] {
+            min-height: 42px !important;
+        }
+
+        .\!min-h-\[48px\] {
+            min-height: 48px !important;
+        }
+
+        .gap-0\.5 {
+            gap: 0.125rem;
+        }
+
+        .gap-1 {
+            gap: 0.25rem;
+        }
+
+        .gap-1\.5 {
+            gap: 0.375rem;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-2\.5 {
+            gap: 0.625rem;
+        }
+
+        .gap-3 {
+            gap: 0.75rem;
+        }
+
+        .p-1\.5 {
+            padding: 0.375rem;
+        }
+
+        .p-2\.5 {
+            padding: 0.625rem;
+        }
+
+        .p-3 {
+            padding: 0.75rem;
+        }
+
+        .p-3\.5 {
+            padding: 0.875rem;
+        }
+
+        .p-4 {
+            padding: 1rem;
+        }
+
+        .px-0\.5 {
+            padding-left: 0.125rem;
+            padding-right: 0.125rem;
+        }
+
+        .px-1\.5 {
+            padding-left: 0.375rem;
+            padding-right: 0.375rem;
+        }
+
+        .px-2 {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .px-2\.5 {
+            padding-left: 0.625rem;
+            padding-right: 0.625rem;
+        }
+
+        .px-3 {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+        }
+
+        .px-3\.5 {
+            padding-left: 0.875rem;
+            padding-right: 0.875rem;
+        }
+
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .py-0\.5 {
+            padding-top: 0.125rem;
+            padding-bottom: 0.125rem;
+        }
+
+        .py-1 {
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem;
+        }
+
+        .py-1\.5 {
+            padding-top: 0.375rem;
+            padding-bottom: 0.375rem;
+        }
+
+        .py-2 {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .py-2\.5 {
+            padding-top: 0.625rem;
+            padding-bottom: 0.625rem;
+        }
+
+        .pt-1 {
+            padding-top: 0.25rem;
+        }
+
+        .pt-2\.5 {
+            padding-top: 0.625rem;
+        }
+
+        .pt-3 {
+            padding-top: 0.75rem;
+        }
+
+        .pb-4 {
+            padding-bottom: 1rem;
+        }
+
+        .mx-3 {
+            margin-left: 0.75rem;
+            margin-right: 0.75rem;
+        }
+
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .my-0\.5 {
+            margin-top: 0.125rem;
+            margin-bottom: 0.125rem;
+        }
+
+        .my-3 {
+            margin-top: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .mt-0\.5 {
+            margin-top: 0.125rem;
+        }
+
+        .mt-1\.5 {
+            margin-top: 0.375rem;
+        }
+
+        .mt-2\.5 {
+            margin-top: 0.625rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.25rem;
+        }
+
+        .mb-1\.5 {
+            margin-bottom: 0.375rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 0.75rem;
+        }
+
+        .ml-0\.5 {
+            margin-left: 0.125rem;
+        }
+
+        .rounded-md {
+            border-radius: 0.375rem;
+        }
+
+        .rounded-lg {
+            border-radius: 0.5rem;
+        }
+
+        .rounded-xl {
+            border-radius: 0.75rem;
+        }
+
+        .rounded-2xl {
+            border-radius: 1rem;
+        }
+
+        .rounded-3xl {
+            border-radius: 1.5rem;
+        }
+
+        .rounded-full {
+            border-radius: 9999px;
+        }
+
+        .border {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .border-t {
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .border-b {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .border-transparent {
+            border-color: transparent;
+        }
+
+        .border-white\/10 {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .border-cyan-300\/35 {
+            border-color: rgba(103, 232, 249, 0.35);
+        }
+
+        .border-cyan-400\/25 {
+            border-color: rgba(34, 211, 238, 0.25);
+        }
+
+        .border-cyan-400\/30 {
+            border-color: rgba(34, 211, 238, 0.3);
+        }
+
+        .border-cyan-400\/35 {
+            border-color: rgba(34, 211, 238, 0.35);
+        }
+
+        .border-cyan-400\/40 {
+            border-color: rgba(34, 211, 238, 0.4);
+        }
+
+        .border-cyan-400\/45 {
+            border-color: rgba(34, 211, 238, 0.45);
+        }
+
+        .border-cyan-400\/50 {
+            border-color: rgba(34, 211, 238, 0.5);
+        }
+
+        .border-emerald-400\/30 {
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+
+        .border-emerald-400\/35 {
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+
+        .border-emerald-400\/40 {
+            border-color: rgba(52, 211, 153, 0.4);
+        }
+
+        .border-emerald-400\/45 {
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        .border-amber-400\/25 {
+            border-color: rgba(251, 191, 36, 0.25);
+        }
+
+        .border-amber-400\/35 {
+            border-color: rgba(251, 191, 36, 0.35);
+        }
+
+        .border-amber-400\/45 {
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .border-rose-300\/40 {
+            border-color: rgba(253, 164, 175, 0.4);
+        }
+
+        .border-rose-400\/60 {
+            border-color: rgba(251, 113, 133, 0.6);
+        }
+
+        .border-rose-400\/65 {
+            border-color: rgba(251, 113, 133, 0.65);
+        }
+
+        .border-sky-400\/30 {
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .border-sky-400\/40 {
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .border-sky-400\/55 {
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+
+        .border-violet-400\/25 {
+            border-color: rgba(167, 139, 250, 0.25);
+        }
+
+        .border-violet-400\/35 {
+            border-color: rgba(167, 139, 250, 0.35);
+        }
+
+        .border-violet-400\/40 {
+            border-color: rgba(167, 139, 250, 0.4);
+        }
+
+        .border-violet-400\/45 {
+            border-color: rgba(167, 139, 250, 0.45);
+        }
+
+        .bg-white\/5 {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .bg-slate-800 {
+            background-color: #1e293b;
+        }
+
+        .bg-slate-900 {
+            background-color: #0f172a;
+        }
+
+        .bg-slate-900\/85 {
+            background-color: rgba(15, 23, 42, 0.85);
+        }
+
+        .bg-slate-900\/90 {
+            background-color: rgba(15, 23, 42, 0.9);
+        }
+
+        .bg-slate-950\/60 {
+            background-color: rgba(2, 6, 23, 0.6);
+        }
+
+        .bg-slate-950\/65 {
+            background-color: rgba(2, 6, 23, 0.65);
+        }
+
+        .bg-slate-950\/75 {
+            background-color: rgba(2, 6, 23, 0.75);
+        }
+
+        .bg-slate-950\/80 {
+            background-color: rgba(2, 6, 23, 0.8);
+        }
+
+        .bg-slate-950\/85 {
+            background-color: rgba(2, 6, 23, 0.85);
+        }
+
+        .bg-slate-950\/95 {
+            background-color: rgba(2, 6, 23, 0.95);
+        }
+
+        .bg-cyan-500\/15 {
+            background-color: rgba(6, 182, 212, 0.15);
+        }
+
+        .bg-cyan-500\/20 {
+            background-color: rgba(6, 182, 212, 0.2);
+        }
+
+        .bg-cyan-500\/25 {
+            background-color: rgba(6, 182, 212, 0.25);
+        }
+
+        .bg-emerald-400 {
+            background-color: #34d399;
+        }
+
+        .bg-emerald-500\/15 {
+            background-color: rgba(16, 185, 129, 0.15);
+        }
+
+        .bg-emerald-500\/20 {
+            background-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .bg-emerald-500\/25 {
+            background-color: rgba(16, 185, 129, 0.25);
+        }
+
+        .bg-amber-400 {
+            background-color: #fbbf24;
+        }
+
+        .bg-amber-500\/15 {
+            background-color: rgba(245, 158, 11, 0.15);
+        }
+
+        .bg-amber-500\/20 {
+            background-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .bg-rose-400 {
+            background-color: #fb7185;
+        }
+
+        .bg-rose-500\/15 {
+            background-color: rgba(244, 63, 94, 0.15);
+        }
+
+        .bg-rose-500\/20 {
+            background-color: rgba(244, 63, 94, 0.2);
+        }
+
+        .bg-rose-500\/35 {
+            background-color: rgba(244, 63, 94, 0.35);
+        }
+
+        .bg-sky-500\/15 {
+            background-color: rgba(14, 165, 233, 0.15);
+        }
+
+        .bg-sky-500\/20 {
+            background-color: rgba(14, 165, 233, 0.2);
+        }
+
+        .bg-violet-500\/20 {
+            background-color: rgba(139, 92, 246, 0.2);
+        }
+
+        .bg-gradient-to-br {
+            background-image: linear-gradient(to bottom right, rgba(34, 211, 238, 0.25), rgba(14, 165, 233, 0.2));
+        }
+
+        .bg-gradient-to-r {
+            background-image: linear-gradient(to right, #22d3ee, #34d399);
+        }
+
+        .text-white {
+            color: #ffffff;
+        }
+
+        .text-slate-200 {
+            color: #e2e8f0;
+        }
+
+        .text-slate-300 {
+            color: #cbd5e1;
+        }
+
+        .text-slate-400 {
+            color: #94a3b8;
+        }
+
+        .text-cyan-100 {
+            color: #cffafe;
+        }
+
+        .text-cyan-200 {
+            color: #a5f3fc;
+        }
+
+        .text-cyan-300 {
+            color: #67e8f9;
+        }
+
+        .text-cyan-400 {
+            color: #22d3ee;
+        }
+
+        .text-emerald-200 {
+            color: #a7f3d0;
+        }
+
+        .text-emerald-300 {
+            color: #6ee7b7;
+        }
+
+        .text-emerald-300\/90 {
+            color: rgba(110, 231, 183, 0.9);
+        }
+
+        .text-amber-300 {
+            color: #fcd34d;
+        }
+
+        .text-amber-300\/95 {
+            color: rgba(252, 211, 77, 0.95);
+        }
+
+        .text-rose-200 {
+            color: #fecdd3;
+        }
+
+        .text-rose-300 {
+            color: #fda4af;
+        }
+
+        .text-rose-300\/90 {
+            color: rgba(253, 164, 175, 0.9);
+        }
+
+        .text-rose-400 {
+            color: #fb7185;
+        }
+
+        .text-sky-300 {
+            color: #7dd3fc;
+        }
+
+        .text-violet-200 {
+            color: #ddd6fe;
+        }
+
+        .text-violet-300 {
+            color: #c4b5fd;
+        }
+
+        .text-\[9\.5px\] {
+            font-size: 9.5px;
+        }
+
+        .text-\[10px\] {
+            font-size: 10px;
+        }
+
+        .text-\[10\.5px\] {
+            font-size: 10.5px;
+        }
+
+        .text-\[11px\] {
+            font-size: 11px;
+        }
+
+        .text-\[11\.5px\] {
+            font-size: 11.5px;
+        }
+
+        .text-\[13\.5px\] {
+            font-size: 13.5px;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+            line-height: 1rem;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+        }
+
+        .text-base {
+            font-size: 1rem;
+            line-height: 1.5rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .font-extrabold {
+            font-weight: 800;
+        }
+
+        .uppercase {
+            text-transform: uppercase;
+        }
+
+        .tracking-tight {
+            letter-spacing: -0.025em;
+        }
+
+        .tracking-wider {
+            letter-spacing: 0.05em;
+        }
+
+        .leading-tight {
+            line-height: 1.25;
+        }
+
+        .leading-snug {
+            line-height: 1.375;
+        }
+
+        .leading-relaxed {
+            line-height: 1.625;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .whitespace-nowrap {
+            white-space: nowrap;
+        }
+
+        .break-words {
+            overflow-wrap: break-word;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        .cursor-not-allowed {
+            cursor: not-allowed;
+        }
+
+        .opacity-40 {
+            opacity: 0.4;
+        }
+
+        .opacity-55 {
+            opacity: 0.55;
+        }
+
+        .opacity-80 {
+            opacity: 0.8;
+        }
+
+        .backdrop-blur-xl {
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        .shadow-sm {
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .shadow-xl {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .shadow-2xl {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .shadow-inner {
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .shadow-\[0_0_8px_\#fbbf24\] {
+            box-shadow: 0 0 8px #fbbf24;
+        }
+
+        .shadow-\[0_0_8px_\#10b981\] {
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .shadow-\[0_0_10px_\#10b981\] {
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .shadow-\[0_0_24px_rgba\(244\,63\,94\,0\.35\)\] {
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.35);
+        }
+
+        .transition,
+        .transition-all,
+        .transition-opacity {
+            transition: all 0.2s ease;
+        }
+
+        .select-all {
+            user-select: all;
+        }
+
+        .focus\:outline-none:focus {
+            outline: none;
+        }
+
+        .focus\:border-cyan-400:focus {
+            border-color: #22d3ee;
+        }
+
+        @media (min-width: 600px) {
+            .min-\[600px\]\:flex {
+                display: flex !important;
+            }
+        }
+
         @media (min-width: 640px) {
-            .sm\:gap-1\.5 { gap: 0.375rem; } .sm\:gap-2 { gap: 0.5rem; } .sm\:gap-2\.5 { gap: 0.625rem; } .sm\:gap-3 { gap: 0.75rem; }
-            .sm\:p-3 { padding: 0.75rem; } .sm\:p-3\.5 { padding: 0.875rem; } .sm\:p-4 { padding: 1rem; }
-            .sm\:px-2 { padding-left: 0.5rem; padding-right: 0.5rem; } .sm\:px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
-            .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; } .sm\:px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
-            .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
-            .sm\:py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; } .sm\:py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-            .sm\:pt-3 { padding-top: 0.75rem; } .sm\:mt-1 { margin-top: 0.25rem; } .sm\:mx-3\.5 { margin-left: 0.875rem; margin-right: 0.875rem; }
-            .sm\:text-\[10px\] { font-size: 10px; } .sm\:text-\[11px\] { font-size: 11px; } .sm\:text-\[13px\] { font-size: 13px; }
-            .sm\:text-\[15px\] { font-size: 15px; } .sm\:text-xs { font-size: 0.75rem; } .sm\:text-xl { font-size: 1.25rem; }
-            .sm\:w-9 { width: 2.25rem; } .sm\:h-9 { height: 2.25rem; }
-            .sm\:w-10 { width: 2.5rem; } .sm\:h-10 { height: 2.5rem; }
-            .sm\:w-12 { width: 3rem; } .sm\:h-12 { height: 3rem; }
-            .sm\:w-5 { width: 1.25rem; } .sm\:h-5 { height: 1.25rem; }
-            .sm\:w-3\.5 { width: 0.875rem; } .sm\:h-3\.5 { height: 0.875rem; }
+            .sm\:gap-1\.5 {
+                gap: 0.375rem;
+            }
+
+            .sm\:gap-2 {
+                gap: 0.5rem;
+            }
+
+            .sm\:gap-2\.5 {
+                gap: 0.625rem;
+            }
+
+            .sm\:gap-3 {
+                gap: 0.75rem;
+            }
+
+            .sm\:p-3 {
+                padding: 0.75rem;
+            }
+
+            .sm\:p-3\.5 {
+                padding: 0.875rem;
+            }
+
+            .sm\:p-4 {
+                padding: 1rem;
+            }
+
+            .sm\:px-2 {
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+
+            .sm\:px-2\.5 {
+                padding-left: 0.625rem;
+                padding-right: 0.625rem;
+            }
+
+            .sm\:px-3 {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+
+            .sm\:px-3\.5 {
+                padding-left: 0.875rem;
+                padding-right: 0.875rem;
+            }
+
+            .sm\:px-4 {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .sm\:py-2\.5 {
+                padding-top: 0.625rem;
+                padding-bottom: 0.625rem;
+            }
+
+            .sm\:py-3 {
+                padding-top: 0.75rem;
+                padding-bottom: 0.75rem;
+            }
+
+            .sm\:pt-3 {
+                padding-top: 0.75rem;
+            }
+
+            .sm\:mt-1 {
+                margin-top: 0.25rem;
+            }
+
+            .sm\:mx-3\.5 {
+                margin-left: 0.875rem;
+                margin-right: 0.875rem;
+            }
+
+            .sm\:text-\[10px\] {
+                font-size: 10px;
+            }
+
+            .sm\:text-\[11px\] {
+                font-size: 11px;
+            }
+
+            .sm\:text-\[13px\] {
+                font-size: 13px;
+            }
+
+            .sm\:text-\[15px\] {
+                font-size: 15px;
+            }
+
+            .sm\:text-xs {
+                font-size: 0.75rem;
+            }
+
+            .sm\:text-xl {
+                font-size: 1.25rem;
+            }
+
+            .sm\:w-9 {
+                width: 2.25rem;
+            }
+
+            .sm\:h-9 {
+                height: 2.25rem;
+            }
+
+            .sm\:w-10 {
+                width: 2.5rem;
+            }
+
+            .sm\:h-10 {
+                height: 2.5rem;
+            }
+
+            .sm\:w-12 {
+                width: 3rem;
+            }
+
+            .sm\:h-12 {
+                height: 3rem;
+            }
+
+            .sm\:w-5 {
+                width: 1.25rem;
+            }
+
+            .sm\:h-5 {
+                height: 1.25rem;
+            }
+
+            .sm\:w-3\.5 {
+                width: 0.875rem;
+            }
+
+            .sm\:h-3\.5 {
+                height: 0.875rem;
+            }
         }
     </style>
     <style>
@@ -274,7 +1158,8 @@
             user-select: none;
         }
 
-        html, body {
+        html,
+        body {
             margin: 0;
             padding: 0;
             width: 100%;
@@ -304,18 +1189,39 @@
             transition: background-color 0.7s ease, transform 12s ease-in-out;
             animation: orbDrift 14s ease-in-out infinite alternate;
         }
+
         @keyframes orbDrift {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(18px, -16px) scale(1.06); }
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(18px, -16px) scale(1.06);
+            }
         }
 
         @keyframes tabSlideInRight {
-            from { opacity: 0; transform: translateX(26px); }
-            to { opacity: 1; transform: translateX(0); }
+            from {
+                opacity: 0;
+                transform: translateX(26px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
+
         @keyframes tabSlideInLeft {
-            from { opacity: 0; transform: translateX(-26px); }
-            to { opacity: 1; transform: translateX(0); }
+            from {
+                opacity: 0;
+                transform: translateX(-26px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
         /* Mobile App Shell Wrapper */
@@ -331,9 +1237,9 @@
             padding-top: var(--safe-top);
             padding-bottom: calc(84px + var(--safe-bottom));
             transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                        height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-radius 0.35s ease,
-                        box-shadow 0.35s ease;
+                height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.35s ease,
+                box-shadow 0.35s ease;
         }
 
         /* Desktop Simulator Frame Modes (min-width: 600px) */
@@ -345,6 +1251,7 @@
                 flex-direction: column;
                 align-items: center;
             }
+
             body.preview-framed .app-shell.phone-frame {
                 min-height: unset;
                 overflow-y: auto;
@@ -358,6 +1265,7 @@
                 background: rgba(6, 11, 20, 0.94);
                 padding-bottom: 84px;
             }
+
             body.preview-framed .app-shell.phone-frame .bottom-nav {
                 position: sticky;
                 bottom: 0;
@@ -381,19 +1289,20 @@
                 0 4px 10px rgba(0, 0, 0, 0.38),
                 inset 0 1px 1px rgba(255, 255, 255, 0.18);
             transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.25s ease,
-                        box-shadow 0.25s ease,
-                        background 0.25s ease,
-                        opacity 0.25s ease;
+                border-color 0.25s ease,
+                box-shadow 0.25s ease,
+                background 0.25s ease,
+                opacity 0.25s ease;
         }
 
         .tactile-btn {
             min-width: 44px;
             min-height: 44px;
             transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-                        box-shadow 0.2s ease,
-                        border-color 0.2s ease;
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
         }
+
         .tactile-btn:active {
             transform: scale(0.96);
         }
@@ -419,6 +1328,7 @@
             transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
             flex-shrink: 0;
         }
+
         .toggle-thumb {
             width: 20px;
             height: 20px;
@@ -430,11 +1340,13 @@
             left: 2px;
             transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
         }
+
         .toggle-track.active {
             background: linear-gradient(90deg, rgba(0, 229, 255, 0.38), rgba(16, 185, 129, 0.48));
             border-color: rgba(0, 229, 255, 0.75);
             box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35), 0 0 12px rgba(0, 229, 255, 0.35);
         }
+
         .toggle-track.active .toggle-thumb {
             transform: translateX(20px);
             background: linear-gradient(145deg, #ffffff, #cffafe);
@@ -451,6 +1363,7 @@
             justify-content: center;
             flex-shrink: 0;
         }
+
         @media (max-height: 700px) and (max-width: 480px) {
             .dial-container {
                 width: clamp(184px, 54vw, 232px);
@@ -464,11 +1377,13 @@
                 transform: scale(0.84);
                 opacity: 0.45;
             }
+
             100% {
                 transform: scale(1.07);
                 opacity: 0;
             }
         }
+
         .dial-wave-ring {
             position: absolute;
             inset: 6%;
@@ -478,9 +1393,11 @@
             z-index: 5;
             animation: breathingWave 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
+
         .dial-wave-ring.wave-delayed {
             animation-delay: 1.6s;
         }
+
         .app-powered-off .dial-wave-ring {
             animation: none;
             opacity: 0;
@@ -488,7 +1405,9 @@
 
         /* Tactile Start/Stop Breathing Aura & Press Ripple Animations */
         @keyframes powerPulseOn {
-            0%, 100% {
+
+            0%,
+            100% {
                 box-shadow:
                     0 14px 30px rgba(0, 0, 0, 0.82),
                     inset 0 2px 3px rgba(255, 255, 255, 0.25),
@@ -496,6 +1415,7 @@
                     0 0 22px rgba(0, 229, 255, 0.22),
                     0 0 0 0 rgba(0, 229, 255, 0.35);
             }
+
             50% {
                 box-shadow:
                     0 14px 30px rgba(0, 0, 0, 0.82),
@@ -505,14 +1425,18 @@
                     0 0 0 7px rgba(0, 229, 255, 0);
             }
         }
+
         @keyframes powerPulseOff {
-            0%, 100% {
+
+            0%,
+            100% {
                 box-shadow:
                     0 12px 28px rgba(0, 0, 0, 0.88),
                     inset 0 1.5px 2px rgba(255, 255, 255, 0.14),
                     0 0 24px rgba(244, 63, 94, 0.26),
                     0 0 0 0 rgba(244, 63, 94, 0.4);
             }
+
             50% {
                 box-shadow:
                     0 12px 28px rgba(0, 0, 0, 0.88),
@@ -521,16 +1445,19 @@
                     0 0 0 8px rgba(244, 63, 94, 0);
             }
         }
+
         @keyframes tapRippleBurst {
             0% {
                 transform: scale(0.35);
                 opacity: 0.75;
             }
+
             100% {
                 transform: scale(1.65);
                 opacity: 0;
             }
         }
+
         .power-tap-ripple {
             position: absolute;
             inset: 0;
@@ -556,9 +1483,10 @@
             border: 2px solid rgba(0, 229, 255, 0.55);
             animation: powerPulseOn 3.2s ease-in-out infinite;
             transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.3s ease,
-                        background 0.3s ease;
+                border-color 0.3s ease,
+                background 0.3s ease;
         }
+
         .dial-center-power::before {
             content: '';
             position: absolute;
@@ -570,9 +1498,11 @@
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 100%);
             pointer-events: none;
         }
+
         .dial-center-power:active {
             transform: scale(0.93);
         }
+
         .dial-center-power.is-off {
             background: radial-gradient(circle at 30% 22%, rgba(44, 18, 28, 0.96) 0%, rgba(10, 7, 14, 0.99) 100%);
             border-color: rgba(244, 63, 94, 0.72);
@@ -591,16 +1521,19 @@
             .compact-card-pad {
                 padding: 0.65rem !important;
             }
+
             .dial-side-btn {
                 width: 40px !important;
                 height: 40px !important;
                 min-width: 40px !important;
                 min-height: 40px !important;
             }
+
             .telemetry-value-text {
                 font-size: 11px !important;
                 line-height: 1.2 !important;
             }
+
             .fan-btn-label {
                 font-size: 11px !important;
             }
@@ -632,6 +1565,7 @@
             pointer-events: none;
             filter: grayscale(0.65);
         }
+
         .app-powered-off .dial-side-btn {
             opacity: 0.32;
             pointer-events: none;
@@ -641,23 +1575,52 @@
         .app-child-locked .lockable-control {
             opacity: 0.65;
         }
+
         @keyframes shakeLock {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            50% { transform: translateX(5px); }
-            75% { transform: translateX(-3px); }
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+
+            75% {
+                transform: translateX(-3px);
+            }
         }
+
         .shake-feedback {
             animation: shakeLock 0.32s ease-in-out;
         }
 
         /* Animated SVG Fan Blades */
         @keyframes spinBlade {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
-        .fan-spin-slow { animation: spinBlade 2.5s linear infinite; transform-origin: center; }
-        .fan-spin-fast { animation: spinBlade 0.9s linear infinite; transform-origin: center; }
+
+        .fan-spin-slow {
+            animation: spinBlade 2.5s linear infinite;
+            transform-origin: center;
+        }
+
+        .fan-spin-fast {
+            animation: spinBlade 0.9s linear infinite;
+            transform-origin: center;
+        }
+
         .app-powered-off .fan-spin-slow,
         .app-powered-off .fan-spin-fast {
             animation-play-state: paused;
@@ -665,33 +1628,48 @@
 
         /* Tank Alert Pulse */
         @keyframes alertBorderPulse {
-            0%, 100% { border-color: rgba(244, 63, 94, 0.45); box-shadow: 0 0 12px rgba(244, 63, 94, 0.15); }
-            50% { border-color: rgba(244, 63, 94, 0.95); box-shadow: 0 0 24px rgba(244, 63, 94, 0.45); }
+
+            0%,
+            100% {
+                border-color: rgba(244, 63, 94, 0.45);
+                box-shadow: 0 0 12px rgba(244, 63, 94, 0.15);
+            }
+
+            50% {
+                border-color: rgba(244, 63, 94, 0.95);
+                box-shadow: 0 0 24px rgba(244, 63, 94, 0.45);
+            }
         }
+
         .tank-alert-pulse {
             animation: alertBorderPulse 1.8s ease-in-out infinite;
         }
     </style>
 </head>
+
 <body>
 
     <!-- Dynamic Ambient Light Orbs -->
     <div id="orbTop" class="ambient-orb w-72 h-72 bg-cyan-500/20 -top-10 -left-10"></div>
-    <div id="orbBottom" class="ambient-orb w-80 h-80 bg-sky-500/15 bottom-12 -right-12" style="animation-delay: -5s;"></div>
+    <div id="orbBottom" class="ambient-orb w-80 h-80 bg-sky-500/15 bottom-12 -right-12" style="animation-delay: -5s;">
+    </div>
 
     <!-- MAIN MOBILE APP SHELL -->
     <div id="appShell" class="app-shell">
 
         <!-- Non-blocking Floating Glass Toast -->
-        <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[380px] px-4 py-2.5 rounded-2xl bg-slate-950/95 border border-cyan-400/50 text-xs font-medium text-cyan-100 shadow-2xl flex items-center gap-2.5 backdrop-blur-xl">
+        <div id="toastBanner"
+            class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[380px] px-4 py-2.5 rounded-2xl bg-slate-950/95 border border-cyan-400/50 text-xs font-medium text-cyan-100 shadow-2xl flex items-center gap-2.5 backdrop-blur-xl">
             <i data-lucide="info" class="w-4 h-4 text-cyan-400 shrink-0"></i>
             <span id="toastText" class="leading-snug">Notificare sistem</span>
         </div>
 
         <!-- 1. COMPACT GLASS HEADER -->
-        <header class="sticky top-0 z-30 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 bg-slate-950/65 backdrop-blur-xl border-b border-white/10">
+        <header
+            class="sticky top-0 z-30 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 bg-slate-950/65 backdrop-blur-xl border-b border-white/10">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-sky-500/20 border border-cyan-300/35 flex items-center justify-center shadow-inner shrink-0">
+                <div
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-cyan-400/25 to-sky-500/20 border border-cyan-300/35 flex items-center justify-center shadow-inner shrink-0">
                     <i data-lucide="droplets" class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300"></i>
                 </div>
                 <div class="min-w-0">
@@ -701,28 +1679,38 @@
                         </h1>
                     </div>
                     <div class="flex items-center min-w-0 flex-wrap" style="gap:10px;">
-                        <button onclick="switchTab('tuya')" class="flex items-center text-[10px] sm:text-[11px] text-slate-300 hover:text-cyan-300 transition cursor-pointer truncate max-w-full" style="gap:6px;">
-                            <svg id="wifiSignalSvg" width="16" height="12" viewBox="0 0 16 12" style="display:inline-block;flex-shrink:0;" title="Semnal Wi-Fi">
-                                <rect x="0"   y="8" width="2.3" height="4"  rx="0.7" fill="rgba(148,163,184,0.28)"/>
-                                <rect x="3.4" y="6" width="2.3" height="6"  rx="0.7" fill="rgba(148,163,184,0.28)"/>
-                                <rect x="6.8" y="4" width="2.3" height="8"  rx="0.7" fill="rgba(148,163,184,0.28)"/>
-                                <rect x="10.2" y="2" width="2.3" height="10" rx="0.7" fill="rgba(148,163,184,0.28)"/>
-                                <rect x="13.6" y="0" width="2.3" height="12" rx="0.7" fill="rgba(148,163,184,0.28)"/>
+                        <button onclick="switchTab('tuya')"
+                            class="flex items-center text-[10px] sm:text-[11px] text-slate-300 hover:text-cyan-300 transition cursor-pointer truncate max-w-full"
+                            style="gap:6px;">
+                            <svg id="wifiSignalSvg" width="16" height="12" viewBox="0 0 16 12"
+                                style="display:inline-block;flex-shrink:0;" title="Semnal Wi-Fi">
+                                <rect x="0" y="8" width="2.3" height="4" rx="0.7" fill="rgba(148,163,184,0.28)" />
+                                <rect x="3.4" y="6" width="2.3" height="6" rx="0.7" fill="rgba(148,163,184,0.28)" />
+                                <rect x="6.8" y="4" width="2.3" height="8" rx="0.7" fill="rgba(148,163,184,0.28)" />
+                                <rect x="10.2" y="2" width="2.3" height="10" rx="0.7" fill="rgba(148,163,184,0.28)" />
+                                <rect x="13.6" y="0" width="2.3" height="12" rx="0.7" fill="rgba(148,163,184,0.28)" />
                             </svg>
                             <span id="connLabel" class="truncate font-medium">ESP32</span>
                         </button>
-                        <div id="sysMetricsBadge" class="flex items-center mono-font text-[9.5px] sm:text-[10px] text-slate-300 whitespace-nowrap" style="gap:9px;">
-                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="cpu" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysCpuVal">--%</span></span>
-                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="memory-stick" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysRamVal">--%</span></span>
-                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="hard-drive" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysFlashVal">--%</span></span>
-                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="thermometer" class="w-3 h-3" style="color:#22d3ee"></i><span id="sysTempVal">--°C</span></span>
+                        <div id="sysMetricsBadge"
+                            class="flex items-center mono-font text-[9.5px] sm:text-[10px] text-slate-300 whitespace-nowrap"
+                            style="gap:9px;">
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="cpu"
+                                    class="w-3 h-3" style="color:#22d3ee"></i><span id="sysCpuVal">--%</span></span>
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="memory-stick"
+                                    class="w-3 h-3" style="color:#22d3ee"></i><span id="sysRamVal">--%</span></span>
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="hard-drive"
+                                    class="w-3 h-3" style="color:#22d3ee"></i><span id="sysFlashVal">--%</span></span>
+                            <span style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="thermometer"
+                                    class="w-3 h-3" style="color:#22d3ee"></i><span id="sysTempVal">--°C</span></span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                <span id="headerLockBadge" class="hidden px-1.5 sm:px-2 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-300 text-[10px] font-bold flex items-center gap-1">
+                <span id="headerLockBadge"
+                    class="hidden px-1.5 sm:px-2 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-300 text-[10px] font-bold flex items-center gap-1">
                     <i data-lucide="lock" class="w-3 h-3"></i>
                 </span>
             </div>
@@ -736,7 +1724,8 @@
             <!-- SELECTOR SENZOR UMIDITATE: INTERN (EVOAIR) vs EXTERN (AHT21) -->
             <section class="glass-3d compact-card-pad rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                    <div
+                        class="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-300">
                         <i data-lucide="thermometer" class="w-3.5 h-3.5 text-cyan-300"></i>
                         <span>Senzor Umiditate Activ</span>
                     </div>
@@ -759,24 +1748,33 @@
             </section>
 
             <!-- HERO 3D GLASS CARD: CENTRAL ROTARY HUMIDITY WHEEL + POWER CORE -->
-            <section id="dialHeroCard" class="glass-3d compact-card-pad rounded-3xl p-3 sm:p-4 flex flex-col items-center relative overflow-hidden">
+            <section id="dialHeroCard"
+                class="glass-3d compact-card-pad rounded-3xl p-3 sm:p-4 flex flex-col items-center relative overflow-hidden">
                 <!-- Top Mini Pill Strip: Power State & Timer Left -->
                 <div class="w-full flex items-center justify-between gap-1.5 mb-1.5">
-                    <div class="px-2.5 sm:px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center gap-1.5 shrink-0">
-                        <span id="heroStateDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
-                        <span id="heroStateTag" class="text-[10.5px] sm:text-[11px] font-bold text-cyan-200">PORNIT · Activ</span>
+                    <div
+                        class="px-2.5 sm:px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center gap-1.5 shrink-0">
+                        <span id="heroStateDot"
+                            class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+                        <span id="heroStateTag" class="text-[10.5px] sm:text-[11px] font-bold text-cyan-200">PORNIT ·
+                            Activ</span>
                     </div>
 
-                    <div class="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10 flex items-center gap-1.5 shrink-0">
+                    <div
+                        class="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10 flex items-center gap-1.5 shrink-0">
                         <i data-lucide="clock" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400"></i>
-                        <span id="heroTimerText" class="text-[10.5px] sm:text-[11px] font-semibold text-slate-300 mono-font">Timer: Oprit</span>
+                        <span id="heroTimerText"
+                            class="text-[10.5px] sm:text-[11px] font-semibold text-slate-300 mono-font">Timer:
+                            Oprit</span>
                     </div>
                 </div>
 
                 <!-- Central Interactive Dial flanked by Thumb-Friendly - and + Glass Buttons -->
                 <div class="w-full flex items-center justify-between gap-1 sm:gap-2 my-0.5">
                     <!-- Minus 5% Button -->
-                    <button onclick="adjustTargetHumidity(-5)" id="dialMinusBtn" class="dial-side-btn lockable-control glass-3d tactile-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-cyan-300 shrink-0 cursor-pointer" aria-label="Scade umiditatea țintă cu 5%">
+                    <button onclick="adjustTargetHumidity(-5)" id="dialMinusBtn"
+                        class="dial-side-btn lockable-control glass-3d tactile-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-cyan-300 shrink-0 cursor-pointer"
+                        aria-label="Scade umiditatea țintă cu 5%">
                         <i data-lucide="minus" class="w-5 h-5"></i>
                     </button>
 
@@ -786,7 +1784,8 @@
                         <div class="dial-wave-ring"></div>
                         <div class="dial-wave-ring wave-delayed"></div>
 
-                        <svg id="humidityDialSvg" viewBox="0 0 280 280" class="w-full h-full relative z-10 cursor-pointer" style="touch-action: none;">
+                        <svg id="humidityDialSvg" viewBox="0 0 280 280"
+                            class="w-full h-full relative z-10 cursor-pointer" style="touch-action: none;">
                             <defs>
                                 <linearGradient id="novadryArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#00e5ff" />
@@ -800,16 +1799,20 @@
                             </defs>
 
                             <!-- Outer Specular Bezel Ring -->
-                            <circle cx="140" cy="140" r="131" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="2" />
+                            <circle cx="140" cy="140" r="131" fill="none" stroke="rgba(255, 255, 255, 0.08)"
+                                stroke-width="2" />
 
                             <!-- Background Track (135° to 405°, 30%–80% in 5% steps) -->
-                            <path id="dialBgTrack" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="16" stroke-linecap="round" />
+                            <path id="dialBgTrack" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="16"
+                                stroke-linecap="round" />
 
                             <!-- Optimal Comfort Zone Arc (45% - 60%) -->
-                            <path id="dialComfortArc" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="16" stroke-linecap="round" />
+                            <path id="dialComfortArc" fill="none" stroke="rgba(16, 185, 129, 0.25)" stroke-width="16"
+                                stroke-linecap="round" />
 
                             <!-- Active Target Progress Arc -->
-                            <path id="dialProgressArc" fill="none" stroke="url(#novadryArcGrad)" stroke-width="16" stroke-linecap="round" />
+                            <path id="dialProgressArc" fill="none" stroke="url(#novadryArcGrad)" stroke-width="16"
+                                stroke-linecap="round" />
 
                             <!-- Draggable 3D Glass Thumb Knob -->
                             <g id="dialThumbKnob" filter="url(#knobGlow)">
@@ -819,22 +1822,31 @@
                         </svg>
 
                         <!-- CENTRAL TACTILE 3D GLASS POWER DISC -->
-                        <button type="button" id="dialCenterPowerBtn" onclick="togglePower(event)" class="dial-center-power lockable-control gap-1 sm:gap-1.5" aria-label="Pornire sau Oprire Evoair Novadry 16 Smart">
+                        <button type="button" id="dialCenterPowerBtn" onclick="togglePower(event)"
+                            class="dial-center-power lockable-control gap-1 sm:gap-1.5"
+                            aria-label="Pornire sau Oprire Evoair Novadry 16 Smart">
                             <!-- Ambient Room Humidity (humidity_current DP) -->
                             <div id="dialHumidityRow" class="flex items-start justify-center transition-opacity">
-                                <span id="currentHumVal" class="humidity-hero-num font-extrabold text-white tracking-tight drop-shadow-[0_4px_16px_rgba(0,229,255,0.3)]">64</span>
-                                <span class="text-base sm:text-xl font-bold text-cyan-400 mt-0.5 sm:mt-1 ml-0.5">%</span>
+                                <span id="currentHumVal"
+                                    class="humidity-hero-num font-extrabold text-white tracking-tight drop-shadow-[0_4px_16px_rgba(0,229,255,0.3)]">64</span>
+                                <span
+                                    class="text-base sm:text-xl font-bold text-cyan-400 mt-0.5 sm:mt-1 ml-0.5">%</span>
                             </div>
 
                             <!-- Target Humidity / Mode Badge (Responsive Typography for 320px..430px) -->
-                            <div id="dialTargetPill" class="px-2 sm:px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center max-w-[92%]">
-                                <span id="targetHumLabel" class="text-[11px] sm:text-[13px] font-semibold text-cyan-200 leading-tight whitespace-nowrap">Auto: <strong class="mono-font font-extrabold text-white">50%</strong></span>
+                            <div id="dialTargetPill"
+                                class="px-2 sm:px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center max-w-[92%]">
+                                <span id="targetHumLabel"
+                                    class="text-[11px] sm:text-[13px] font-semibold text-cyan-200 leading-tight whitespace-nowrap">Auto:
+                                    <strong class="mono-font font-extrabold text-white">50%</strong></span>
                             </div>
                         </button>
                     </div>
 
                     <!-- Plus 5% Button -->
-                    <button onclick="adjustTargetHumidity(5)" id="dialPlusBtn" class="dial-side-btn lockable-control glass-3d tactile-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-cyan-300 shrink-0 cursor-pointer" aria-label="Crește umiditatea țintă cu 5%">
+                    <button onclick="adjustTargetHumidity(5)" id="dialPlusBtn"
+                        class="dial-side-btn lockable-control glass-3d tactile-btn w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-cyan-300 shrink-0 cursor-pointer"
+                        aria-label="Crește umiditatea țintă cu 5%">
                         <i data-lucide="plus" class="w-5 h-5"></i>
                     </button>
                 </div>
@@ -843,7 +1855,8 @@
             <!-- OPERATING MODES (Real Evoair Novadry 16 Smart Modes) -->
             <section class="secondary-control-card lockable-control glass-3d compact-card-pad rounded-3xl p-3 sm:p-3.5">
                 <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
-                    <span class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 shrink-0">
+                    <span
+                        class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 shrink-0">
                         <i data-lucide="layers" class="w-3.5 h-3.5 text-cyan-400"></i>
                         Mod Lucru
                     </span>
@@ -851,21 +1864,28 @@
 
                 <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
                     <!-- 1. Auto / Dezumidificare -->
-                    <button onclick="setMode('auto')" id="mode-auto" class="mode-pill mode-pill-active glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <button onclick="setMode('auto')" id="mode-auto"
+                        class="mode-pill mode-pill-active glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
                         <i data-lucide="droplet" class="w-4 h-4 text-cyan-300"></i>
-                        <span class="text-[10.5px] sm:text-[11px] font-bold text-white text-center leading-tight">Auto / Dezum.</span>
+                        <span class="text-[10.5px] sm:text-[11px] font-bold text-white text-center leading-tight">Auto /
+                            Dezum.</span>
                     </button>
 
                     <!-- 2. Uscare Rufe -->
-                    <button onclick="setMode('laundry')" id="mode-laundry" class="mode-pill glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <button onclick="setMode('laundry')" id="mode-laundry"
+                        class="mode-pill glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
                         <i data-lucide="shirt" class="w-4 h-4 text-violet-300"></i>
-                        <span class="text-[10.5px] sm:text-[11px] font-semibold text-slate-200 text-center leading-tight">Uscare Rufe</span>
+                        <span
+                            class="text-[10.5px] sm:text-[11px] font-semibold text-slate-200 text-center leading-tight">Uscare
+                            Rufe</span>
                     </button>
 
                     <!-- 3. Continuu -->
-                    <button onclick="setMode('continuous')" id="mode-continuous" class="mode-pill glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <button onclick="setMode('continuous')" id="mode-continuous"
+                        class="mode-pill glass-3d tactile-btn py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl flex flex-col items-center justify-center gap-1 cursor-pointer">
                         <i data-lucide="infinity" class="w-4 h-4 text-emerald-300"></i>
-                        <span class="text-[10.5px] sm:text-[11px] font-semibold text-slate-200 text-center leading-tight">Continuu</span>
+                        <span
+                            class="text-[10.5px] sm:text-[11px] font-semibold text-slate-200 text-center leading-tight">Continuu</span>
                     </button>
                 </div>
             </section>
@@ -873,44 +1893,53 @@
             <!-- FAN SPEED SELECTOR (2 Real Speeds with Custom Animated Fan Blade SVGs) -->
             <section class="secondary-control-card lockable-control glass-3d compact-card-pad rounded-3xl p-3 sm:p-3.5">
                 <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
-                    <span class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 shrink-0">
+                    <span
+                        class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 shrink-0">
                         <!-- Custom Animated 4-Blade Fan SVG -->
                         <svg id="fanHeaderBladeSvg" viewBox="0 0 24 24" class="w-4 h-4 text-cyan-400 fan-spin-slow">
-                            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor"/>
-                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2" fill="currentColor"/>
-                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor"/>
-                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor"/>
+                            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor" />
+                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2"
+                                fill="currentColor" />
+                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor" />
+                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor" />
                         </svg>
                         Ventilator
                     </span>
-                    <span id="fanSpeedBadge" class="text-[10.5px] sm:text-[11px] font-semibold text-cyan-300 mono-font truncate">Treapta 1 · ≤38 dB</span>
+                    <span id="fanSpeedBadge"
+                        class="text-[10.5px] sm:text-[11px] font-semibold text-cyan-300 mono-font truncate">Treapta 1 ·
+                        ≤38 dB</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-1.5 sm:gap-2 bg-slate-950/65 p-1.5 rounded-2xl border border-white/10">
                     <!-- Treapta 1 · Silențios -->
-                    <button onclick="setFanSpeed('low')" id="fan-low" class="fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button onclick="setFanSpeed('low')" id="fan-low"
+                        class="fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/45 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
                         <svg viewBox="0 0 24 24" class="w-4 h-4 text-cyan-300 fan-spin-slow shrink-0">
-                            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor"/>
-                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2" fill="currentColor"/>
-                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor"/>
-                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor"/>
+                            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor" />
+                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2"
+                                fill="currentColor" />
+                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor" />
+                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor" />
                         </svg>
                         <span class="fan-btn-label leading-tight text-center">Treapta 1 · Silențios</span>
                     </button>
 
                     <!-- Treapta 2 · Puternic -->
-                    <button onclick="setFanSpeed('high')" id="fan-high" class="fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
+                    <button onclick="setFanSpeed('high')" id="fan-high"
+                        class="fan-seg tactile-btn !min-h-[42px] px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
                         <svg viewBox="0 0 24 24" class="w-4 h-4 text-cyan-300 fan-spin-fast shrink-0">
-                            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor"/>
-                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2" fill="currentColor"/>
-                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor"/>
-                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor"/>
+                            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                            <path d="M12 9.8C12 6.5 14.5 3.5 16.5 5C18 6.2 15.8 9.8 14.2 11.2" fill="currentColor" />
+                            <path d="M14.2 12C17.5 12 20.5 14.5 19 16.5C17.8 18 14.2 15.8 12.8 14.2"
+                                fill="currentColor" />
+                            <path d="M12 14.2C12 17.5 9.5 20.5 7.5 19C6 17.8 8.2 14.2 9.8 12.8" fill="currentColor" />
+                            <path d="M9.8 12C6.5 12 3.5 9.5 5 7.5C6.2 6 9.8 8.2 11.2 9.8" fill="currentColor" />
                         </svg>
                         <span class="fan-btn-label leading-tight text-center">Treapta 2 · Puternic</span>
-                        <i data-lucide="lock" id="fanHighLockIcon" class="hidden w-3.5 h-3.5 text-violet-300 shrink-0"></i>
+                        <i data-lucide="lock" id="fanHighLockIcon"
+                            class="hidden w-3.5 h-3.5 text-violet-300 shrink-0"></i>
                     </button>
                 </div>
             </section>
@@ -918,9 +1947,11 @@
             <!-- AUXILIARY HARDWARE CONTROLS (2x2 Glass Grid) -->
             <section class="grid grid-cols-2 gap-2 sm:gap-2.5">
                 <!-- 1. Blocare Copii (child_lock DP) -->
-                <div onclick="toggleChildLock()" class="glass-3d compact-card-pad tactile-btn rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 cursor-pointer border border-amber-400/25">
+                <div onclick="toggleChildLock()"
+                    class="glass-3d compact-card-pad tactile-btn rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 cursor-pointer border border-amber-400/25">
                     <div class="flex items-center justify-between gap-1">
-                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center shadow-inner shrink-0">
+                        <div
+                            class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center shadow-inner shrink-0">
                             <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
                         </div>
                         <div id="switch-childLock" class="toggle-track">
@@ -929,14 +1960,18 @@
                     </div>
                     <div>
                         <div class="text-xs font-bold text-white">Blocare Copii</div>
-                        <div id="desc-childLock" class="text-[10.5px] sm:text-[11px] text-slate-400 font-medium leading-tight">Panou Deblocat</div>
+                        <div id="desc-childLock"
+                            class="text-[10.5px] sm:text-[11px] text-slate-400 font-medium leading-tight">Panou Deblocat
+                        </div>
                     </div>
                 </div>
 
                 <!-- 2. UVC / ANION (Available in all 3 operating modes) -->
-                <div onclick="toggleUvcAnion()" class="secondary-control-card lockable-control glass-3d compact-card-pad tactile-btn rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 cursor-pointer border border-violet-400/25">
+                <div onclick="toggleUvcAnion()"
+                    class="secondary-control-card lockable-control glass-3d compact-card-pad tactile-btn rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-2 cursor-pointer border border-violet-400/25">
                     <div class="flex items-center justify-between gap-1">
-                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-violet-500/20 border border-violet-400/35 flex items-center justify-center shadow-inner shrink-0">
+                        <div
+                            class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-violet-500/20 border border-violet-400/35 flex items-center justify-center shadow-inner shrink-0">
                             <i data-lucide="sparkles" class="w-4 h-4 text-violet-300"></i>
                         </div>
                         <div id="switch-uvcAnion" class="toggle-track active">
@@ -945,7 +1980,9 @@
                     </div>
                     <div>
                         <div class="text-xs font-bold text-white">UVC / ANION</div>
-                        <div id="desc-uvcAnion" class="text-[10.5px] sm:text-[11px] text-violet-300 font-medium leading-tight">Activ · Sterilizare Aer</div>
+                        <div id="desc-uvcAnion"
+                            class="text-[10.5px] sm:text-[11px] text-violet-300 font-medium leading-tight">Activ ·
+                            Sterilizare Aer</div>
                     </div>
                 </div>
             </section>
@@ -959,26 +1996,32 @@
             <div class="secondary-control-card lockable-control glass-3d rounded-3xl p-4">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
+                        <div
+                            class="w-9 h-9 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
                             <i data-lucide="timer" class="w-4 h-4 text-cyan-300"></i>
                         </div>
                         <div>
                             <h2 class="text-sm font-bold text-white">Timer Oprire (1–24h)</h2>
-                            <p class="text-[11px] text-slate-400">DP 12 <span class="mono-font text-cyan-300">countdown_set</span> integrat în placă</p>
+                            <p class="text-[11px] text-slate-400">DP 12 <span
+                                    class="mono-font text-cyan-300">countdown_set</span> integrat în placă</p>
                         </div>
                     </div>
-                    <span id="timerBigBadge" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-200 mono-font">
+                    <span id="timerBigBadge"
+                        class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-xs font-bold text-cyan-200 mono-font">
                         Dezactivat
                     </span>
                 </div>
 
                 <!-- Animated Countdown Progress Bar -->
                 <div class="w-full h-2 rounded-full bg-slate-900/90 border border-white/10 overflow-hidden mb-3">
-                    <div id="timerProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+                    <div id="timerProgressBar"
+                        class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300"
+                        style="width: 0%;"></div>
                 </div>
 
                 <div class="my-3">
-                    <input id="timerRangeInput" type="range" min="0" max="24" step="1" value="0" oninput="setTimerHours(this.value)"
+                    <input id="timerRangeInput" type="range" min="0" max="24" step="1" value="0"
+                        oninput="setTimerHours(this.value)"
                         class="w-full h-2.5 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-cyan-400">
                     <div class="flex justify-between text-[10px] text-slate-400 mono-font mt-1.5">
                         <span>0h</span>
@@ -991,10 +2034,17 @@
 
                 <!-- Quick Hardware Preset Chips -->
                 <div class="grid grid-cols-4 gap-2">
-                    <button onclick="setTimerHours(0)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-slate-300 cursor-pointer">Oprit</button>
-                    <button onclick="setTimerHours(2)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">2 Ore</button>
-                    <button onclick="setTimerHours(4)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">4 Ore</button>
-                    <button onclick="setTimerHours(8)" class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">8 Ore</button>
+                    <button onclick="setTimerHours(0)"
+                        class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-slate-300 cursor-pointer">Oprit</button>
+                    <button onclick="setTimerHours(2)"
+                        class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">2
+                        Ore</button>
+                    <button onclick="setTimerHours(4)"
+                        class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">4
+                        Ore</button>
+                    <button onclick="setTimerHours(8)"
+                        class="glass-3d tactile-btn !min-h-[40px] rounded-xl text-xs font-semibold text-cyan-300 cursor-pointer">8
+                        Ore</button>
                 </div>
             </div>
 
@@ -1003,9 +2053,12 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <i data-lucide="calendar-clock" class="w-4 h-4 text-sky-300"></i>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Automatizări Locale ESP32</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Automatizări Locale ESP32
+                        </h3>
                     </div>
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold">Editabil · NVS</span>
+                    <span
+                        class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold">Editabil
+                        · NVS</span>
                 </div>
 
                 <!-- Rule 1: Fan speed schedule -->
@@ -1015,22 +2068,26 @@
                             <div class="text-xs font-bold text-white">Program 1 · Viteză Ventilator</div>
                             <div class="text-[11px] text-slate-400">Ex: mod silențios pe timpul nopții</div>
                         </div>
-                        <div id="schedNightToggle" onclick="this.classList.toggle('active')" class="toggle-track cursor-pointer">
+                        <div id="schedNightToggle" onclick="this.classList.toggle('active')"
+                            class="toggle-track cursor-pointer">
                             <div class="toggle-thumb"></div>
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">De la</label>
-                            <input id="schedNightStart" type="time" value="22:30" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                            <input id="schedNightStart" type="time" value="22:30"
+                                class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">Până la</label>
-                            <input id="schedNightEnd" type="time" value="07:00" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                            <input id="schedNightEnd" type="time" value="07:00"
+                                class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">Ventilator</label>
-                            <select id="schedNightFan" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white outline-none focus:border-cyan-400">
+                            <select id="schedNightFan"
+                                class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white outline-none focus:border-cyan-400">
                                 <option value="low">Silențios (1)</option>
                                 <option value="high">Rapid (2)</option>
                             </select>
@@ -1045,27 +2102,32 @@
                             <div class="text-xs font-bold text-white">Program 2 · Țintă Umiditate</div>
                             <div class="text-[11px] text-slate-400">Ajustează automat ținta RH (mod Intern)</div>
                         </div>
-                        <div id="schedDayToggle" onclick="this.classList.toggle('active')" class="toggle-track cursor-pointer">
+                        <div id="schedDayToggle" onclick="this.classList.toggle('active')"
+                            class="toggle-track cursor-pointer">
                             <div class="toggle-thumb"></div>
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">De la</label>
-                            <input id="schedDayStart" type="time" value="09:00" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                            <input id="schedDayStart" type="time" value="09:00"
+                                class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">Până la</label>
-                            <input id="schedDayEnd" type="time" value="18:00" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                            <input id="schedDayEnd" type="time" value="18:00"
+                                class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">Țintă (%)</label>
-                            <input id="schedDayRh" type="number" min="30" max="80" step="5" value="50" class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
+                            <input id="schedDayRh" type="number" min="30" max="80" step="5" value="50"
+                                class="w-full px-2 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white mono-font outline-none focus:border-cyan-400">
                         </div>
                     </div>
                 </div>
 
-                <button type="button" onclick="saveLocalSchedules()" class="tactile-btn !min-h-[42px] w-full rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-xs font-bold text-cyan-100 cursor-pointer">
+                <button type="button" onclick="saveLocalSchedules()"
+                    class="tactile-btn !min-h-[42px] w-full rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-xs font-bold text-cyan-100 cursor-pointer">
                     Salvează Automatizările în ESP32
                 </button>
             </div>
@@ -1080,14 +2142,16 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <i data-lucide="wifi" class="w-4 h-4 text-cyan-300"></i>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Cont Tuya Cloud (Detectare Automată)</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Cont Tuya Cloud (Detectare
+                            Automată)</h2>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 text-xs">
                     <div>
                         <label class="block text-[10.5px] text-slate-400 mb-1">Regiune</label>
-                        <select id="cfgTuyaReg" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                        <select id="cfgTuyaReg"
+                            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                             <option value="eu">Europa (eu)</option>
                             <option value="us">America (us)</option>
                             <option value="cn">China (cn)</option>
@@ -1096,13 +2160,15 @@
                     </div>
                     <div style="grid-column: span 2 / span 2;">
                         <label class="block text-[10.5px] text-slate-400 mb-1">Tuya Client ID</label>
-                        <input id="cfgTuyaCid" type="text" placeholder="Client ID din iot.tuya.com" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                        <input id="cfgTuyaCid" type="text" placeholder="Client ID din iot.tuya.com"
+                            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                     </div>
                 </div>
 
                 <div class="text-xs">
                     <label class="block text-[10.5px] text-slate-400 mb-1">Tuya Client Secret</label>
-                    <input id="cfgTuyaSec" type="password" placeholder="Lasă gol dacă este deja salvat" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                    <input id="cfgTuyaSec" type="password" placeholder="Lasă gol dacă este deja salvat"
+                        class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                 </div>
 
                 <button type="button" onclick="discoverTuyaCloud()" id="btnDiscoverCloud"
@@ -1110,34 +2176,47 @@
                     Detectează &amp; Conectează Automat Evoair
                 </button>
 
-                <div id="discoverStatusBox" class="hidden text-[11px] bg-slate-950/75 border border-cyan-400/25 rounded-2xl p-2.5 text-cyan-200 leading-relaxed"></div>
+                <div id="discoverStatusBox"
+                    class="hidden text-[11px] bg-slate-950/75 border border-cyan-400/25 rounded-2xl p-2.5 text-cyan-200 leading-relaxed">
+                </div>
 
-                <div class="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-white/10">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-2 border-t border-white/10">
                     <div>
                         <label class="block text-[10.5px] text-slate-400 mb-1">GPIO Fallback (DHT22)</label>
-                        <input id="cfgDhtGpio" type="number" min="0" max="39" value="4" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                        <input id="cfgDhtGpio" type="number" min="0" max="39" value="4"
+                            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                     </div>
                     <div>
                         <label class="block text-[10.5px] text-slate-400 mb-1">Histerezis (±%)</label>
-                        <input id="cfgExtHyst" type="number" min="1" max="5" value="2" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                        <input id="cfgExtHyst" type="number" min="1" max="5" value="2"
+                            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] text-slate-400 mb-1">Offset RH (±%)</label>
+                        <input id="cfgExtRhOffset" type="number" min="-25" max="25" value="0"
+                            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                     </div>
                     <div>
                         <label class="block text-[10.5px] text-slate-400 mb-1">Pauză Comp. (s)</label>
-                        <input id="cfgCompGuard" type="number" min="30" max="600" value="180" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                        <input id="cfgCompGuard" type="number" min="30" max="600" value="180"
+                            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                     </div>
                 </div>
 
                 <details class="pt-1 border-t border-white/10">
-                    <summary class="text-[11px] font-bold text-cyan-300 cursor-pointer">Avansat (Editare Manuală LAN)</summary>
+                    <summary class="text-[11px] font-bold text-cyan-300 cursor-pointer">Avansat (Editare Manuală LAN)
+                    </summary>
                     <div class="flex flex-col gap-2 mt-2 text-xs">
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-[10.5px] text-slate-400 mb-1">IP Detectat</label>
-                                <input id="cfgTuyaIp" type="text" placeholder="auto" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                                <input id="cfgTuyaIp" type="text" placeholder="auto"
+                                    class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                             </div>
                             <div>
                                 <label class="block text-[10.5px] text-slate-400 mb-1">Protocol</label>
-                                <select id="cfgTuyaVer" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                                <select id="cfgTuyaVer"
+                                    class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                                     <option value="auto">Auto (3.5→3.3)</option>
                                     <option value="3.5">v3.5</option>
                                     <option value="3.4">v3.4</option>
@@ -1147,11 +2226,13 @@
                         </div>
                         <div>
                             <label class="block text-[10.5px] text-slate-400 mb-1">Device ID (auto)</label>
-                            <input id="cfgTuyaDid" type="text" placeholder="completat automat" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                            <input id="cfgTuyaDid" type="text" placeholder="completat automat"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                         </div>
                         <div>
                             <label class="block text-[10.5px] text-slate-400 mb-1">Local Key (auto)</label>
-                            <input id="cfgTuyaKey" type="password" placeholder="completată automat din Cloud" class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
+                            <input id="cfgTuyaKey" type="password" placeholder="completată automat din Cloud"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white mono-font text-xs focus:outline-none focus:border-cyan-400">
                         </div>
                     </div>
                 </details>
@@ -1166,12 +2247,14 @@
             <div class="glass-3d rounded-3xl p-4 flex flex-col gap-2.5 border border-emerald-400/25">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0">
+                        <div
+                            class="w-9 h-9 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0">
                             <i data-lucide="leaf" class="w-4 h-4 text-emerald-300"></i>
                         </div>
                         <div>
                             <div class="text-xs font-bold text-white">Mod Eco ESP32 (Wi-Fi Auto-Calibrat)</div>
-                            <div id="ecoStatusLine" class="text-[10.5px] text-emerald-300/90 mono-font">Dezactivat · Putere TX maximă</div>
+                            <div id="ecoStatusLine" class="text-[10.5px] text-emerald-300/90 mono-font">Dezactivat ·
+                                Putere TX maximă</div>
                         </div>
                     </div>
                     <div id="ecoModeToggle" onclick="toggleEcoMode()" class="toggle-track cursor-pointer shrink-0">
@@ -1179,7 +2262,10 @@
                     </div>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                    Reduce consumul de energie și încălzirea ESP32 prin <span class="text-slate-200 font-semibold">Auto Light-Sleep</span>, <span class="text-slate-200 font-semibold">scalare dinamică CPU (40–80 MHz)</span>, <span class="text-slate-200 font-semibold">Modem-Sleep</span> și ajustarea automată a puterii de emisie Wi-Fi (RSSI).
+                    Reduce consumul de energie și încălzirea ESP32 prin <span class="text-slate-200 font-semibold">Auto
+                        Light-Sleep</span>, <span class="text-slate-200 font-semibold">scalare dinamică CPU (40–80
+                        MHz)</span>, <span class="text-slate-200 font-semibold">Modem-Sleep</span> și ajustarea automată
+                    a puterii de emisie Wi-Fi (RSSI).
                 </p>
             </div>
 
@@ -1190,16 +2276,24 @@
                         <i data-lucide="code-2" class="w-4 h-4"></i>
                         Tuya Data Points Reale (JSON)
                     </span>
-                    <button onclick="copyTuyaJson()" class="tactile-btn !min-h-[34px] px-3 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-[11px] font-bold text-cyan-200 flex items-center gap-1.5 cursor-pointer">
+                    <button onclick="copyTuyaJson()"
+                        class="tactile-btn !min-h-[34px] px-3 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-[11px] font-bold text-cyan-200 flex items-center gap-1.5 cursor-pointer">
                         <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                         <span>Copiază JSON</span>
                     </button>
                 </div>
 
-                <pre id="tuyaJsonInspector" class="mono-font text-[11px] leading-relaxed text-emerald-300 bg-slate-950/85 border border-white/10 rounded-2xl p-3.5 overflow-x-auto select-all">{}</pre>
+                <pre id="tuyaJsonInspector"
+                    class="mono-font text-[11px] leading-relaxed text-emerald-300 bg-slate-950/85 border border-white/10 rounded-2xl p-3.5 overflow-x-auto select-all">{}</pre>
 
                 <div class="text-[11px] text-slate-400 leading-relaxed">
-                    DP-uri reale Evoair Novadry 16 Smart: <span class="mono-font text-cyan-300">1 (switch)</span>, <span class="mono-font text-cyan-300">3 (target)</span>, <span class="mono-font text-cyan-300">4 (fan)</span>, <span class="mono-font text-cyan-300">5 (mode)</span>, <span class="mono-font text-cyan-300">6 (humidity)</span>, <span class="mono-font text-cyan-300">10 (anion)</span>, <span class="mono-font text-cyan-300">16 (child_lock)</span>, <span class="mono-font text-cyan-300">17 (countdown)</span>, <span class="mono-font text-cyan-300">19 (fault)</span>.
+                    DP-uri reale Evoair Novadry 16 Smart: <span class="mono-font text-cyan-300">1 (switch)</span>, <span
+                        class="mono-font text-cyan-300">3 (target)</span>, <span class="mono-font text-cyan-300">4
+                        (fan)</span>, <span class="mono-font text-cyan-300">5 (mode)</span>, <span
+                        class="mono-font text-cyan-300">6 (humidity)</span>, <span class="mono-font text-cyan-300">10
+                        (anion)</span>, <span class="mono-font text-cyan-300">16 (child_lock)</span>, <span
+                        class="mono-font text-cyan-300">17 (countdown)</span>, <span class="mono-font text-cyan-300">19
+                        (fault)</span>.
                 </div>
             </div>
         </section>
@@ -1207,17 +2301,20 @@
         <!-- STICKY THUMB-FRIENDLY BOTTOM NAVIGATION BAR -->
         <nav class="bottom-nav" aria-label="Navigație principală">
             <div class="grid grid-cols-3 gap-2">
-                <button onclick="switchTab('control')" id="nav-control" class="nav-btn tactile-btn !min-h-[48px] rounded-2xl bg-cyan-500/20 border border-cyan-400/45 text-cyan-300 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                <button onclick="switchTab('control')" id="nav-control"
+                    class="nav-btn tactile-btn !min-h-[48px] rounded-2xl bg-cyan-500/20 border border-cyan-400/45 text-cyan-300 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
                     <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                     <span class="text-[11px] font-bold">Control</span>
                 </button>
 
-                <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn tactile-btn !min-h-[48px] rounded-2xl border border-transparent text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                <button onclick="switchTab('schedule')" id="nav-schedule"
+                    class="nav-btn tactile-btn !min-h-[48px] rounded-2xl border border-transparent text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer">
                     <i data-lucide="clock" class="w-4 h-4"></i>
                     <span class="text-[11px] font-semibold">Programare</span>
                 </button>
 
-                <button onclick="switchTab('tuya')" id="nav-tuya" class="nav-btn tactile-btn !min-h-[48px] rounded-2xl border border-transparent text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                <button onclick="switchTab('tuya')" id="nav-tuya"
+                    class="nav-btn tactile-btn !min-h-[48px] rounded-2xl border border-transparent text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 cursor-pointer">
                     <i data-lucide="cpu" class="w-4 h-4"></i>
                     <span class="text-[11px] font-semibold">Tuya DP</span>
                 </button>
@@ -1756,7 +2853,7 @@
 
         function copyTuyaJson() {
             const text = document.getElementById('tuyaJsonInspector').textContent;
-            navigator.clipboard?.writeText(text).catch(() => {});
+            navigator.clipboard?.writeText(text).catch(() => { });
             showToast('JSON Tuya DP copiat!');
         }
 
@@ -1845,7 +2942,7 @@
                 syncAnionUI();
                 syncTimerUI();
                 syncPowerVisualState();
-            } catch (_) {}
+            } catch (_) { }
         }
 
         async function toggleEcoMode() {
@@ -1881,6 +2978,7 @@
                 document.getElementById('cfgTuyaVer').value = d.tuya_ver || 'auto';
                 document.getElementById('cfgDhtGpio').value = d.dht_gpio ?? 4;
                 document.getElementById('cfgExtHyst').value = d.ext_hyst_rh ?? 2;
+                document.getElementById('cfgExtRhOffset').value = d.ext_rh_offset ?? 0;
                 document.getElementById('cfgCompGuard').value = d.comp_guard_sec ?? 180;
                 document.getElementById('schedNightToggle').classList.toggle('active', !!d.sched_night_en);
                 if (d.sched_night_start) document.getElementById('schedNightStart').value = d.sched_night_start;
@@ -1895,7 +2993,7 @@
                     box.classList.remove('hidden');
                     box.innerHTML = `Configurat automat: <span class="mono-font text-emerald-300">${d.tuya_dev_id}</span> &bull; IP: <span class="mono-font text-white">${d.tuya_ip || 'auto LAN'}</span> (v${d.tuya_ver || 'auto'})`;
                 }
-            } catch (_) {}
+            } catch (_) { }
         }
 
         async function discoverTuyaCloud() {
@@ -1948,6 +3046,7 @@
                 tuya_ver: document.getElementById('cfgTuyaVer').value,
                 dht_gpio: parseInt(document.getElementById('cfgDhtGpio').value, 10) || 4,
                 ext_hyst_rh: parseInt(document.getElementById('cfgExtHyst').value, 10) || 2,
+                ext_rh_offset: Math.max(-25, Math.min(25, parseInt(document.getElementById('cfgExtRhOffset').value, 10) || 0)),
                 comp_guard_sec: parseInt(document.getElementById('cfgCompGuard').value, 10) || 180
             };
             const sec = document.getElementById('cfgTuyaSec').value.trim();
@@ -1981,4 +3080,5 @@
         setInterval(pollStatus, 3000);
     </script>
 </body>
+
 </html>
